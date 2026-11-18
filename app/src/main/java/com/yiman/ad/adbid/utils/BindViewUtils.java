@@ -434,6 +434,12 @@ public class BindViewUtils {
                             @Override public void onPrepared(MediaPlayer mediaPlayer) {
 
                             }
+
+                            @Override
+                            public void firstFrameBitmap(Bitmap firstFrameBitmap) {
+                                // 默认不处理，仅为实现抽象接口方法
+                            }
+
                             @Override public void onStart(MediaPlayer mediaPlayer) {
                                 nativeAd.getCustomVideo().reportVideoStart();
                             }

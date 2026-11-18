@@ -5,9 +5,6 @@ import static com.yiman.ad.adbid.platform.PlatformManager.save;
 import android.app.Dialog;
 import android.content.Context;
 import android.os.Bundle;
-import android.view.Gravity;
-import android.view.Window;
-import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.TextView;
@@ -16,11 +13,12 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.jtmax.ml.sdk.AdbidSdkConfiguration;
 import com.yiman.ad.adbid.R;
+import com.yiman.ad.ui.BottomDialogHelper;
 
 import java.util.List;
 
+/** Adbid：多选调试平台弹框。 */
 public class BottomSelectDialog extends Dialog {
     private RecyclerView mRecyclerView;
     private SelectAdapter mAdapter;
@@ -31,17 +29,17 @@ public class BottomSelectDialog extends Dialog {
     private List<ItemModel> mItemList;
 
     public BottomSelectDialog(@NonNull Context context, OnConfirmClickListener listener) {
-        super(context, R.style.BottomDialog); // 使用一个底部弹窗的样式
+        super(context, R.style.BottomDialog);
         this.mListener = listener;
         mItemList = PlatformManager.getDialogList();
     }
 
-    @Override protected void onCreate(Bundle savedInstanceState) {
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.dialog_bottom_select);
         initView();
         setListener();
-
     }
 
     private void initView() {
@@ -59,6 +57,7 @@ public class BottomSelectDialog extends Dialog {
         }
         mCbSelectAll.setChecked(isSelectAll);
         updateSelectedSummary();
+
         mRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         mAdapter = new SelectAdapter(mItemList, mCbSelectAll, this::updateSelectedSummary);
         mRecyclerView.setAdapter(mAdapter);
@@ -85,23 +84,13 @@ public class BottomSelectDialog extends Dialog {
                 count, mItemList.size()));
     }
 
-
     public interface OnConfirmClickListener {
         void onConfirmClick();
     }
 
-    /**
-     * 显示弹窗，并设置窗口的显示动画和位置（从底部弹出）
-     */
-    @Override public void show() {
+    @Override
+    public void show() {
         super.show();
-        Window window = getWindow();
-        if (window != null) {
-            window.setGravity(Gravity.BOTTOM); // 底部显示
-            window.setWindowAnimations(R.style.DialogAnimation_FromBottom); // 设置进入退出动画
-            window.setLayout(WindowManager.LayoutParams.MATCH_PARENT,
-                    WindowManager.LayoutParams.WRAP_CONTENT);
-            window.setDimAmount(0.28f);
-        }
+        BottomDialogHelper.applyBottomStyle(this);
     }
 }

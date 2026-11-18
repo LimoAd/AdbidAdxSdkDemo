@@ -3,9 +3,6 @@ package com.yiman.ad.appswitch;
 import android.app.Dialog;
 import android.content.Context;
 import android.os.Bundle;
-import android.view.Gravity;
-import android.view.Window;
-import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.TextView;
 
@@ -14,9 +11,11 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.yiman.ad.adbid.R;
+import com.yiman.ad.ui.BottomDialogHelper;
 
 import java.util.List;
 
+/** 切换应用弹框 UI 壳（业务数据由 Adbid 传入）。 */
 public class AppSwitchDialog extends Dialog {
 
     public interface OnConfirmListener {
@@ -82,13 +81,6 @@ public class AppSwitchDialog extends Dialog {
 
     @Override public void show() {
         super.show();
-        Window window = getWindow();
-        if (window != null) {
-            window.setGravity(Gravity.BOTTOM);
-            window.setWindowAnimations(R.style.DialogAnimation_FromBottom);
-            window.setLayout(WindowManager.LayoutParams.MATCH_PARENT,
-                    WindowManager.LayoutParams.WRAP_CONTENT);
-            window.setDimAmount(0.28f);
-        }
+        BottomDialogHelper.applyBottomStyle(this);
     }
 }

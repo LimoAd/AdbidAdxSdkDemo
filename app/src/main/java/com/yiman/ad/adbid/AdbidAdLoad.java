@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.util.Log;
 import android.view.Gravity;
+import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
 
@@ -29,15 +30,17 @@ import com.jtmax.ml.sdk.AdbidLocation;
 import com.jtmax.ml.sdk.AdbidSdk;
 import com.jtmax.ml.sdk.AdbidSdkInitListener;
 import com.jtmax.ml.utils.ViewUtils;
-import com.yiman.ad.AppIdStore;
 import com.yiman.ad.DemoRequestUtils;
 import com.yiman.ad.IAdLoad;
 import com.yiman.ad.MyApplication;
-import com.yiman.ad.adbid.ad.NativeAdActivity;
-import com.yiman.ad.adbid.ad.NativeAdDrawActivity;
-import com.yiman.ad.adbid.ad.NativeAdRecycleActivity;
+import com.yiman.ad.adbid.platform.PlatformManager;
+import com.yiman.ad.load.NativeFeedLoad;
 import com.yiman.ad.log.MainLogConsole;
 import com.yiman.ad.log.ToastHub;
+import com.yiman.ad.ui.NativeAdActivity;
+import com.yiman.ad.ui.NativeAdCarouselActivity;
+import com.yiman.ad.ui.NativeAdDrawActivity;
+import com.yiman.ad.ui.NativeAdRecycleActivity;
 
 import java.lang.ref.SoftReference;
 import java.util.ArrayList;
@@ -98,7 +101,7 @@ public class AdbidAdLoad extends IAdLoad {
         // Reserved for manual initialization logic.
         AdbidSdk.getInstance(MyApplication.myApplication).setDebugMode(true);
         //广告sdk初始化
-        AdbidInitConfig config = AdbidInitConfig.builder(AppIdStore.getSelectedAppId())
+        AdbidInitConfig config = AdbidInitConfig.builder(AdConfig.getSelectedAppId())
                 //设置App渠道
                 .setAppChannel("xiaomi")
                 //设置App版本
@@ -251,24 +254,9 @@ public class AdbidAdLoad extends IAdLoad {
     }
 
     public void checkS2SBiddingToken(String adUnitId, Runnable callback) {
-        if (!AdConfig.isS2SBiddingEnabled()) {
+        DemoRequestUtils.resolveBiddingToken(adUnitId, result -> {
+            token = result;
             callback.run();
-            return;
-        }
-        DemoRequestUtils.requestBiddingToken(adUnitId, new DemoRequestUtils.RequestCallBack() {
-            @Override
-            public void onSuccess(String result) {
-                if (!StringUtils.isEmpty(result)) {
-                    token = result;
-                }
-                callback.run();
-            }
-
-            @Override
-            public void onFailure() {
-                token = null;
-                callback.run();
-            }
         });
     }
 
@@ -314,6 +302,9 @@ public class AdbidAdLoad extends IAdLoad {
                         if (adContainer.get() != null) adContainer.get().removeAllViews();
                         logInfo("开屏广告关闭");
                         toast("开屏广告关闭");
+                        if (adContainer.get()!=null){
+                            adContainer.get().setVisibility(View.GONE);
+                        }
                     }
 
                     @Override
@@ -346,6 +337,9 @@ public class AdbidAdLoad extends IAdLoad {
     public void showSplash(@NonNull ViewGroup viewGroup) {
         adContainer = new SoftReference<>(viewGroup);
         if (isSplashReady()) {
+            if (adContainer.get()!=null){
+                adContainer.get().setVisibility(View.VISIBLE);
+            }
             appOpenAd.showAd(viewGroup);
         }
     }
@@ -584,35 +578,43 @@ public class AdbidAdLoad extends IAdLoad {
 
     @Override
     public void loadNative() {
-        checkS2SBiddingToken(AdConfig.getAdConfig().getNativeUnitId(), () -> {
-            Intent intent = new Intent(context, NativeAdActivity.class);
-            if (!StringUtils.isEmpty(token)) {
-                intent.putExtra("s2s_token", token);
-            }
-            context.startActivity(intent);
-        });
+        context.startActivity(nativeFeedIntent(NativeAdActivity.class, true));
     }
 
     @Override
     public void loadRecycleNative() {
-        checkS2SBiddingToken(AdConfig.getAdConfig().getNativeUnitId(), () -> {
-            Intent intent = new Intent(context, NativeAdRecycleActivity.class);
-            if (!StringUtils.isEmpty(token)) {
-                intent.putExtra("s2s_token", token);
-            }
-            context.startActivity(intent);
-        });
+        context.startActivity(nativeFeedIntent(NativeAdRecycleActivity.class, true));
     }
 
     @Override
     public void loadNativeDraw() {
-        checkS2SBiddingToken(AdConfig.getAdConfig().getNativeUnitId(), () -> {
-            Intent intent = new Intent(context, NativeAdDrawActivity.class);
-            if (!StringUtils.isEmpty(token)) {
-                intent.putExtra("s2s_token", token);
-            }
-            context.startActivity(intent);
-        });
+        context.startActivity(nativeFeedIntent(NativeAdDrawActivity.class, true));
+    }
+
+    @Override
+    public void loadNativeExpress() {
+        context.startActivity(nativeFeedIntent(NativeAdActivity.class, false));
+    }
+
+    @Override
+    public void loadRecycleNativeExpress() {
+        context.startActivity(nativeFeedIntent(NativeAdRecycleActivity.class, false));
+    }
+
+    @Override
+    public void loadNativeExpressDraw() {
+        // Draw 仅保留自渲染入口，模版模式由首页隐藏该按钮
+        context.startActivity(nativeFeedIntent(NativeAdDrawActivity.class, true));
+    }
+
+    @Override
+    public void loadNativeExpressCarousel() {
+        context.startActivity(nativeFeedIntent(NativeAdCarouselActivity.class, false));
+    }
+
+    private Intent nativeFeedIntent(Class<?> target, boolean selfRender) {
+        return new Intent(context, target).putExtra(NativeFeedLoad.EXTRA_SELF_RENDER,
+                selfRender);
     }
 
     private void logInfo(String msg) {

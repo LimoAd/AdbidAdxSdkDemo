@@ -1,6 +1,7 @@
 package com.yiman.ad.adbid.bean;
 
 import com.jtmax.ml.media.nativeAd.AdbidNativeAd;
+import com.jtmax.ml.media.nativeExpress.AdbidNativeExpressAd;
 
 import java.util.List;
 
@@ -45,6 +46,7 @@ public class TestShopBean {
 
     public int itemType = 0;
     public AdbidNativeAd nativeAd;
+    public AdbidNativeExpressAd nativeExpressAd;
     public int pos = 0;
 
     public int customType = 0;
