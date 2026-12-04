@@ -13,13 +13,14 @@ import com.yiman.ad.adbid.R;
 
 import java.util.List;
 
-public class SelectAdapter extends RecyclerView.Adapter<SelectAdapter.ViewHolder>{
+/** Adbid：平台多选列表。 */
+public class SelectAdapter extends RecyclerView.Adapter<SelectAdapter.ViewHolder> {
     private final List<ItemModel> mData;
     private final CheckBox mCheckBoxSelectAll;
     private final Runnable mOnSelectionChanged;
 
     public SelectAdapter(List<ItemModel> data, CheckBox selectAllCheckBox,
-            Runnable onSelectionChanged) {
+                         Runnable onSelectionChanged) {
         this.mData = data;
         this.mCheckBoxSelectAll = selectAllCheckBox;
         this.mOnSelectionChanged = onSelectionChanged;
@@ -29,7 +30,8 @@ public class SelectAdapter extends RecyclerView.Adapter<SelectAdapter.ViewHolder
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_paltform_select, parent, false);
+        View view = LayoutInflater.from(parent.getContext())
+                .inflate(R.layout.item_paltform_select, parent, false);
         return new ViewHolder(view);
     }
 
@@ -51,7 +53,8 @@ public class SelectAdapter extends RecyclerView.Adapter<SelectAdapter.ViewHolder
         holder.itemView.setOnClickListener(v -> holder.cbItem.toggle());
     }
 
-    @Override public int getItemCount() {
+    @Override
+    public int getItemCount() {
         return mData.size();
     }
 
@@ -59,6 +62,7 @@ public class SelectAdapter extends RecyclerView.Adapter<SelectAdapter.ViewHolder
         mCheckBoxSelectAll.setOnCheckedChangeListener(null);
         if (mData.isEmpty()) {
             mCheckBoxSelectAll.setChecked(false);
+            setupSelectAllListener();
             return;
         }
         for (ItemModel item : mData) {
@@ -72,7 +76,6 @@ public class SelectAdapter extends RecyclerView.Adapter<SelectAdapter.ViewHolder
         setupSelectAllListener();
     }
 
-
     private void setupSelectAllListener() {
         mCheckBoxSelectAll.setOnCheckedChangeListener((buttonView, isChecked) -> {
             for (ItemModel item : mData) {
@@ -83,10 +86,10 @@ public class SelectAdapter extends RecyclerView.Adapter<SelectAdapter.ViewHolder
         });
     }
 
-
     static class ViewHolder extends RecyclerView.ViewHolder {
         CheckBox cbItem;
         TextView tvName;
+
         ViewHolder(View itemView) {
             super(itemView);
             cbItem = itemView.findViewById(R.id.ckb_select);

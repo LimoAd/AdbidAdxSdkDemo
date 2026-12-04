@@ -1,6 +1,10 @@
 package com.yiman.ad;
 
+import android.os.Handler;
+import android.os.Looper;
 import android.text.TextUtils;
+
+import androidx.annotation.Nullable;
 
 import com.adbid.media.Logger;
 import com.adbid.sdk.AdbidSdk;
@@ -29,7 +33,7 @@ public class DemoRequestUtils {
             Executors.newSingleThreadExecutor(r -> new Thread(r, "BIDDING_THREAD"));
     private static final String TAG = DemoRequestUtils.class.getSimpleName();
     protected static final String SERVER_BIDDING_URL =
-            "http://ads-bid.leadmoad.com/api/adx/bidding";
+            "http://pre-ads-bid.leadmoad.com/api/adx/bidding";
     private static final String POST_DATA =
             "{\"id\":\"f11a0d31-6f69-45b7-8a60-448ddad5702b\",\"timestamp\":1778295909173," +
                     "\"device\":{\"device_type\":1,\"android_id\":\"567834249b14e285\"," +
@@ -39,8 +43,44 @@ public class DemoRequestUtils {
                     "\"model\":\"22041211AC\",\"width\":1440,\"height\":3036,\"os_type\":1," +
                     "\"os_version\":\"13\",\"user_agent\":\"Mozilla\\/5.0 (Linux; Android 13; " +
                     "22041211AC Build\\/TP1A.220624.014; wv) AppleWebKit\\/537.36 (KHTML, like " +
-                    "Gecko) Version\\/4.0 Chrome\\/147.0.7727.55 Mobile Safari\\/537.36\",\"density\":3.7375,\"orientation\":2,\"imsi\":\"\",\"client_time\":\"2026-05-09 11:05:09.166+0800\",\"net_work\":{\"ip\":\"124.127.72.83\",\"ip_v6\":\"{ccmni0=[2408:8509:24c0:70da:18ad:c220:18c0:dedc], ccmni1=[2408:8409:2521:3de:18ad:c220:1e21:e7ac]}\",\"isp_type\":46001,\"network_type\":0},\"geo\":{}},\"zone\":{\"id\":\"AD_UNIT_ID\",\"num\":1,\"min_price\":0,\"ad_format\":1,\"supper_twist\":true},\"app\":{\"app_id\":\"APP_ID\",\"bundle\":\"com.adbid.sdk.demo\",\"version\":\"SDK_VERSION\",\"app_name\":\"%E9%A2%86%E6%91%A9%E5%B9%BF%E5%91%8A%E6%B5%8B%E8%AF%95\"},\"ext\":{\"sdk_info\":\"SDK_INFO\"}}";
+                    "Gecko) Version\\/4.0 Chrome\\/147.0.7727.55 Mobile Safari\\/537.36\",\"density\":3.7375,\"orientation\":2,\"imsi\":\"\",\"client_time\":\"2026-05-09 11:05:09.166+0800\",\"net_work\":{\"ip\":\"124.127.72.83\",\"ip_v6\":\"{ccmni0=[2408:8509:24c0:70da:18ad:c220:18c0:dedc], ccmni1=[2408:8409:2521:3de:18ad:c220:1e21:e7ac]}\",\"isp_type\":46001,\"network_type\":0},\"geo\":{}},\"zone\":{\"id\":\"AD_UNIT_ID\",\"num\":1,\"min_price\":0,\"ad_format\":1},\"app\":{\"app_id\":\"APP_ID\",\"bundle\":\"com.adbid.sdk.demo\",\"version\":\"SDK_VERSION\",\"app_name\":\"%E9%A2%86%E6%91%A9%E5%B9%BF%E5%91%8A%E6%B5%8B%E8%AF%95\"},\"ext\":{\"sdk_info\":\"SDK_INFO\"}}";
 
+
+    private static final Handler MAIN_HANDLER = new Handler(Looper.getMainLooper());
+
+    /**
+     * 按 s2sBidding 开关决定是否向服务端要 token；结果回调在主线程。
+     * 开关关闭或请求失败时返回 null，由调用方走普通加载。
+     */
+    public static void resolveBiddingToken(String posId, TokenReadyCallback callBack) {
+        if (!AdConfig.isS2SBiddingEnabled()) {
+            notifyTokenReady(callBack, null);
+            return;
+        }
+        requestBiddingToken(posId, new RequestCallBack() {
+            @Override
+            public void onSuccess(String result) {
+                notifyTokenReady(callBack, result);
+            }
+
+            @Override
+            public void onFailure() {
+                notifyTokenReady(callBack, null);
+            }
+        });
+    }
+
+    private static void notifyTokenReady(@Nullable TokenReadyCallback callBack,
+                                         @Nullable String token) {
+        if (callBack == null) {
+            return;
+        }
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            callBack.onTokenReady(token);
+        } else {
+            MAIN_HANDLER.post(() -> callBack.onTokenReady(token));
+        }
+    }
 
     public static void requestBiddingToken(String posId, RequestCallBack callBack) {
         SINGLE_THREAD_EXECUTOR.execute(() -> {
@@ -210,6 +250,10 @@ public class DemoRequestUtils {
         void onSuccess(String result);
 
         void onFailure();
+    }
+
+    public interface TokenReadyCallback {
+        void onTokenReady(@Nullable String token);
     }
 
 }

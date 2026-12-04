@@ -1,0 +1,16 @@
+{
+  "defaultAppKey": "10005",
+  "apps": [
+    {
+      "appKey": "10005",
+      "appId": "10005",
+      "splash": "MTc1MzkzMDY5NDkyOA==",
+      "inter": "MTc1MzkzMDgyNTk4MA==",
+      "native_draw": "MTc1MzkzMTExNjA4NA==",
+      "native_express": "",
+      "native_banner": "MTc2NDczMzM2NzM4OQ==",
+      "banner": "MTc1ODc5NjM5NTY4OA==",
+      "reward": "MTc1ODcwMDkyNjk1NA=="
+    }
+  ]
+}

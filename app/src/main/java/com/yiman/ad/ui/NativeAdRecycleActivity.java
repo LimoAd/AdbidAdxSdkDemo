@@ -1,4 +1,4 @@
-package com.yiman.ad.adbid.ad;
+package com.yiman.ad.ui;
 
 import android.annotation.SuppressLint;
 import android.os.Bundle;
@@ -12,14 +12,14 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.adbid.media.AdbidError;
-import com.adbid.media.ad.AdbidNativeLoader;
 import com.adbid.media.nativeAd.AdbidNativeAd;
-import com.adbid.media.nativeOverseas.NativeAdbidLoadListener;
-import com.yiman.ad.adbid.AdConfig;
+import com.adbid.media.nativeExpress.AdbidNativeExpressAd;
 import com.yiman.ad.BaseActivity;
 import com.yiman.ad.adbid.R;
 import com.yiman.ad.adbid.bean.TestShopBean;
 import com.yiman.ad.adbid.view.TitleBar;
+import com.yiman.ad.load.NativeFeedLoad;
+import com.yiman.ad.load.NativeFeedLoadFactory;
 
 import org.json.JSONArray;
 import org.json.JSONTokener;
@@ -36,14 +36,41 @@ public class NativeAdRecycleActivity extends BaseActivity implements NativeViewA
     protected NativeViewAdapter adapter;
 
     protected List<TestShopBean> list = new ArrayList<>();
+    private boolean selfRender;
+    private NativeFeedLoad feedLoader;
 
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
         setContentView(R.layout.activity_native_rcy);
+        selfRender = getIntent().getBooleanExtra(NativeFeedLoad.EXTRA_SELF_RENDER, true);
+        feedLoader = NativeFeedLoadFactory.create(this, selfRender, null,
+                new NativeFeedLoad.Listener() {
+            @Override public void onSelfRenderLoaded(@NonNull AdbidNativeAd ad) {
+                TestShopBean bean = new TestShopBean();
+                bean.itemType = NativeViewAdapter.NATIVE;
+                bean.nativeAd = ad;
+                insertAdBean(bean);
+                printMsg("信息流加载成功");
+            }
+
+            @Override public void onExpressLoaded(@NonNull AdbidNativeExpressAd ad) {
+                TestShopBean bean = new TestShopBean();
+                bean.itemType = NativeViewAdapter.EXPRESS;
+                bean.nativeExpressAd = ad;
+                insertAdBean(bean);
+                printMsg("模版信息流加载成功");
+            }
+
+            @Override public void onFailed(@NonNull String message) {
+                printMsg("信息流加载失败: " + message);
+            }
+        });
 
         TitleBar titleBar=findViewById(R.id.title_bar);
+        titleBar.setTitle(selfRender ? R.string.app_section_native
+                : R.string.app_section_native_express_sdk);
         titleBar.setListener(new View.OnClickListener() {
             @Override public void onClick(View view) {
                 finish();
@@ -131,30 +158,37 @@ public class NativeAdRecycleActivity extends BaseActivity implements NativeViewA
     }
 
     @SuppressLint("NotifyDataSetChanged") protected void requestAd() {
-        AdbidNativeLoader nativeLoader =
-                new AdbidNativeLoader(this, AdConfig.getAdConfig().getNativeUnitId(),
-                        new NativeAdbidLoadListener() {
-                            @Override
-                            public void onNativeAdLoaded(@NonNull AdbidNativeAd nativeAd) {
-                                final TestShopBean tempNativeBean = new TestShopBean();
-                                tempNativeBean.itemType = NativeViewAdapter.NATIVE;
-                                tempNativeBean.nativeAd = nativeAd;
+        if (feedLoader == null || !feedLoader.hasSlot()) {
+            printMsg(feedLoader == null ? "信息流加载器未初始化" : feedLoader.getMissingSlotTip());
+            return;
+        }
+        feedLoader.load();
+    }
 
-                                if (adapter.getItemCount() > 13) {
-                                    NativeAdRecycleActivity.this.list.add(
-                                            adapter.getItemCount() - 2, tempNativeBean);
-                                    tempNativeBean.pos = adapter.getItemCount() - 2;
-                                }
-                                adapter.notifyDataSetChanged();
-                                printMsg("信息流加载成功");
-                            }
+    private void insertAdBean(TestShopBean bean) {
+        if (adapter.getItemCount() > 13) {
+            list.add(adapter.getItemCount() - 2, bean);
+            bean.pos = adapter.getItemCount() - 2;
+        }
+        adapter.notifyDataSetChanged();
+    }
 
-                            @Override public void onNativeAdLoadFail(@NonNull AdbidError adError) {
-                                printMsg("信息流加载失败: " + adError.getMessage());
-                            }
-                        });
-        String token = getIntent().getStringExtra("s2s_token");
-        nativeLoader.loadAd(token);
+    @Override protected void onDestroy() {
+        super.onDestroy();
+        if (feedLoader != null) {
+            feedLoader.destroy();
+            feedLoader = null;
+        }
+        for (TestShopBean bean : list) {
+            if (bean.nativeAd != null) {
+                bean.nativeAd.destroy();
+                bean.nativeAd = null;
+            }
+            if (bean.nativeExpressAd != null) {
+                bean.nativeExpressAd.destroy();
+                bean.nativeExpressAd = null;
+            }
+        }
     }
 
     @Override public void printMsg(String s) {

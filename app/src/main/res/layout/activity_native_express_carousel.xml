@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_page_gradient"
+    android:orientation="vertical"
+    android:paddingStart="16dp"
+    android:paddingTop="28dp"
+    android:paddingEnd="16dp"
+    android:paddingBottom="20dp">
+
+    <com.yiman.ad.adbid.view.TitleBar
+        android:id="@+id/title_bar"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/adbid_45dp" />
+
+    <!-- 4 页轮播，第 3 页（下标 2）展示模版信息流广告 -->
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="190dp"
+        android:layout_marginTop="8dp">
+
+        <com.youth.banner.Banner
+            android:id="@+id/loopBanner"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            app:banner_auto_loop="true"
+            app:banner_infinite_loop="true"
+            app:banner_indicator_normal_color="@android:color/white"
+            app:banner_indicator_selected_color="#FF3B6EF6"
+            app:banner_indicator_gravity="center"
+            app:banner_radius="10dp" />
+    </RelativeLayout>
+
+    <ScrollView
+        android:id="@+id/scroll_log"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="12dp"
+        android:layout_weight="1">
+
+        <TextView
+            android:id="@+id/text_log"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:lineSpacingExtra="3dp"
+            android:minHeight="120dp"
+            android:padding="10dp"
+            android:textColor="#66000000"
+            android:textSize="12sp" />
+    </ScrollView>
+
+</LinearLayout>

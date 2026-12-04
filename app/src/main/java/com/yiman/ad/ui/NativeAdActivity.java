@@ -1,4 +1,4 @@
-package com.yiman.ad.adbid.ad;
+package com.yiman.ad.ui;
 
 import android.annotation.SuppressLint;
 import android.os.Bundle;
@@ -7,6 +7,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.FrameLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -17,24 +18,23 @@ import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.adbid.media.AdBidLossInfo;
-import com.adbid.media.AdBidPlatform;
 import com.adbid.media.AdMaterialType;
 import com.adbid.media.AdbidAdInfo;
 import com.adbid.media.AdbidError;
-import com.adbid.media.ad.AdbidNativeLoader;
 import com.adbid.media.nativeAd.AdbidAppDownLoadListener;
 import com.adbid.media.nativeAd.AdbidNativeAd;
 import com.adbid.media.nativeAd.AdbidNativeAdView;
 import com.adbid.media.nativeAd.AdbidNativeEventListener;
 import com.adbid.media.nativeAd.AdbidNativeVideoListener;
-import com.adbid.media.nativeOverseas.NativeAdbidLoadListener;
+import com.adbid.media.nativeExpress.AdbidNativeExpressAd;
+import com.yiman.ad.DemoRequestUtils;
 import com.yiman.ad.adbid.AdConfig;
 import com.yiman.ad.BaseActivity;
-import com.yiman.ad.adbid.AdbidAdLoad;
 import com.yiman.ad.adbid.R;
 import com.yiman.ad.adbid.utils.BindViewUtils;
 import com.yiman.ad.adbid.view.TitleBar;
+import com.yiman.ad.load.NativeFeedLoad;
+import com.yiman.ad.load.NativeFeedLoadFactory;
 import com.yiman.ad.log.MainLogConsole;
 
 import java.util.ArrayList;
@@ -55,8 +55,10 @@ public class NativeAdActivity extends BaseActivity implements View.OnClickListen
     private final List<PlacementOption> availablePlacementOptions = new ArrayList<>();
     private PlacementOption drawPlacementOption;
     private PlacementOption bottomPlacementOption;
-    private AdbidNativeLoader mATNative;
+    private NativeFeedLoad mFeedLoader;
+    private boolean selfRender;
     private AdbidNativeAd mNativeAd;
+    private AdbidNativeExpressAd mExpressAd;
 
     private AdbidNativeAdView mATNativeView;
     private TextView mTVLoadAdBtn;
@@ -79,14 +81,14 @@ public class NativeAdActivity extends BaseActivity implements View.OnClickListen
     @Override protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_native);
+        selfRender = getIntent().getBooleanExtra(NativeFeedLoad.EXTRA_SELF_RENDER, true);
         initPlacementOptions();
         initView();
         initListener();
+        initFeedLoader();
         updatePlacementUI();
-        if (hasAvailablePlacement()) {
-            initATNativeAd(currentPlacementId);
-        } else {
-            logConsole.warning("[" + currentPlacementForLog() + "] 当前应用未配置自渲染信息流广告位，无广告可加载");
+        if (!hasSlot()) {
+            logConsole.warning("[" + currentPlacementForLog() + "] " + missingSlotTip());
         }
     }
 
@@ -100,12 +102,15 @@ public class NativeAdActivity extends BaseActivity implements View.OnClickListen
         mTVDrawTab = findViewById(R.id.tab_draw);
         mTVBottomTab = findViewById(R.id.tab_bottom);
         TitleBar titleBar = findViewById(R.id.title_bar);
-        titleBar.setTitle(R.string.app_section_native);
+        titleBar.setTitle(selfRender ? R.string.app_section_native
+                : R.string.app_section_native_express_sdk);
         titleBar.setListener(view -> finish());
 
         //广告布局
         mPanel = findViewById(R.id.rl_panel);
-        recreateNativeAdView();
+        if (selfRender) {
+            recreateNativeAdView();
+        }
 
 
         //视频广告操作布局
@@ -117,7 +122,8 @@ public class NativeAdActivity extends BaseActivity implements View.OnClickListen
         TextView logText = findViewById(R.id.text_log);
         logConsole.bind(logScroll, logText);
         logConsole.clear();
-        logConsole.info("自渲染信息流页面已打开，当前广告位: " + currentPlacementForLog());
+        logConsole.info((selfRender ? "自渲染" : "模版") + "信息流页面已打开，当前广告位: "
+                + currentPlacementForLog());
 
     }
 
@@ -129,71 +135,81 @@ public class NativeAdActivity extends BaseActivity implements View.OnClickListen
         mTVBottomTab.setOnClickListener(this);
     }
 
-    int size=0;
-    private void initATNativeAd(String placementId) {
-        mATNative = new AdbidNativeLoader(this, placementId,new NativeAdbidLoadListener() {
-
-            @Override public void onNativeAdLoaded(@NonNull AdbidNativeAd nativeAd) {
-                AdbidAdInfo adinfo = nativeAd.getAdbidAdInfo();
-                String msg = "load success ecpm" + (adinfo == null ? "adinfo null" :
-                        adinfo.getPrice());
+    private void initFeedLoader() {
+        releaseFeedLoader();
+        mFeedLoader = NativeFeedLoadFactory.create(this, selfRender, currentPlacementId,
+                new NativeFeedLoad.Listener() {
+            @Override public void onSelfRenderLoaded(@NonNull AdbidNativeAd nativeAd) {
+                AdbidAdInfo adInfo = nativeAd.getAdbidAdInfo();
+                String msg = "load success ecpm " + (adInfo == null ? "adinfo null" :
+                        adInfo.getPrice());
                 showToast(msg);
                 logConsole.success("[" + currentPlacementForLog() + "] 信息流加载成功: " + msg);
-
-                if (size % 2 > 0)
-                    mATNative.winNotice(1000);
-                else
-                    mATNative.lossNotice(new AdBidLossInfo(AdBidPlatform.GDT,5000,"this is test " +
-                            "ad"));
-                size++;
             }
 
-            @Override public void onNativeAdLoadFail(@NonNull AdbidError adError) {
+            @Override public void onExpressLoaded(@NonNull AdbidNativeExpressAd ad) {
+                AdbidAdInfo adInfo = ad.getAdbidAdInfo();
+                String msg = "load success ecpm " + (adInfo == null ? "adinfo null" :
+                        adInfo.getPrice());
+                showToast(msg);
+                logConsole.success("[" + currentPlacementForLog() + "] 模版信息流加载成功: " + msg);
+            }
+
+            @Override public void onFailed(@NonNull String message) {
                 showToast("load fail");
-                logConsole.error("[" + currentPlacementForLog() + "] 信息流加载失败: " +
-                        adError.getMessage());
+                logConsole.error("[" + currentPlacementForLog() + "] 信息流加载失败: " + message);
             }
         });
-
     }
 
     private void loadAd() {
-        if (!hasAvailablePlacement() || mATNative == null) {
+        if (!hasSlot() || mFeedLoader == null) {
             showToast(getString(R.string.app_native_slot_none));
             logConsole.warning("[" + currentPlacementForLog() + "] 当前无可用广告位，无法加载信息流广告");
             return;
         }
         destroyAd();
-        recreateNativeAdView();
+        if (selfRender) {
+            recreateNativeAdView();
+        } else {
+            recreateExpressAdView();
+        }
         resetPreviewState();
-        String token = getIntent().getStringExtra("s2s_token");
-        logConsole.info("开始加载自渲染信息流，广告位: " + currentPlacementLabel);
-        mATNative.loadAd(token);
+        logConsole.info("开始加载" + (selfRender ? "自渲染" : "模版") + "信息流，广告位: "
+                + currentPlacementLabel
+                + (AdConfig.isS2SBiddingEnabled() && selfRender ? " (S2SBidding)" : ""));
+        mFeedLoader.load();
     }
 
     private boolean isAdReady() {
-        if (!hasAvailablePlacement() || mATNative == null) {
+        if (!hasSlot() || mFeedLoader == null) {
             showToast(getString(R.string.app_native_slot_none));
             logConsole.warning("[" + currentPlacementForLog() + "] 当前无可用广告位，无法检查信息流就绪状态");
             return false;
         }
-        boolean isReady = mATNative.getNativeAd() != null && mATNative.getNativeAd().isReady();
+        boolean isReady = mFeedLoader.isAdReady();
         showToast("load isReady " + isReady);
         if (isReady) {
-            logConsole.success("[" + currentPlacementForLog() + "] 自渲染信息流就绪: true");
+            logConsole.success("[" + currentPlacementForLog() + "] "
+                    + (selfRender ? "自渲染" : "模版") + "信息流就绪: true");
         } else {
-            logConsole.warning("[" + currentPlacementForLog() + "] 自渲染信息流就绪: false");
+            logConsole.warning("[" + currentPlacementForLog() + "] "
+                    + (selfRender ? "自渲染" : "模版") + "信息流就绪: false");
         }
         return isReady;
     }
 
     private void showAd() {
-        if (!hasAvailablePlacement() || mATNative == null) {
+        if (!hasSlot() || mFeedLoader == null) {
             showToast(getString(R.string.app_native_slot_none));
             logConsole.warning("[" + currentPlacementForLog() + "] 当前无可用广告位，无法展示信息流广告");
             return;
         }
-        AdbidNativeAd nativeAd = mATNative.getNativeAd();
+        if (!selfRender) {
+            showExpressAd();
+            return;
+        }
+        AdbidNativeAd nativeAd = mFeedLoader.getNativeAd();
         if (nativeAd != null) {
             logConsole.info("[" + currentPlacementForLog() + "] 开始展示自渲染信息流");
             if (mNativeAd != null) {
@@ -245,13 +261,101 @@ public class NativeAdActivity extends BaseActivity implements View.OnClickListen
 
     }
 
+    private void showExpressAd() {
+        AdbidNativeExpressAd ad = mFeedLoader.getExpressAd();
+        if (ad == null) {
+            logConsole.warning("[" + currentPlacementForLog() + "] 当前无可展示的模版信息流广告，请先加载");
+            return;
+        }
+        if (mExpressAd != null && mExpressAd != ad) {
+            mExpressAd.destroy();
+        }
+        mExpressAd = ad;
+        ad.setEventListener(new AdbidNativeEventListener() {
+            @Override public void onImpression(@NonNull AdbidNativeAdView view,
+                                               @NonNull AdbidAdInfo adInfo) {
+                videoControl.setVisibility(View.INVISIBLE);
+                showToast("ad impress");
+                logConsole.success("[" + currentPlacementForLog() + "] 模版信息流曝光成功");
+            }
+
+            @Override public void onNativeAdClick(@NonNull AdbidNativeAdView view,
+                                                  @NonNull AdbidAdInfo adInfo) {
+                showToast("ad click");
+                logConsole.info("[" + currentPlacementForLog() + "] 模版信息流被点击");
+            }
+
+            @Override public void onAdClose(@Nullable AdbidNativeAdView view) {
+                showToast("ad close");
+                logConsole.warning("[" + currentPlacementForLog() + "] 模版信息流已关闭");
+                resetPreviewState();
+            }
+        });
+        ad.setVideoListener(new AdbidNativeVideoListener() {
+            @Override public void onVideoStart() {
+                logText("video status: start");
+            }
+
+            @Override public void onVideoPause() {
+                logText("video status: pause");
+            }
+
+            @Override public void onVideoResume() {
+                logText("video status: resume");
+            }
+
+            @Override public void onVideoComplete() {
+                logText("video status: end");
+            }
+
+            @Override public void onVideoError(AdbidError error) {
+                logText("video status: error " + error.getMessage());
+            }
+
+            @Override public void onVideoProgressUpdate(long current, long duration) {
+                if (duration <= 0) {
+                    return;
+                }
+                int progress = (int) (current * 100F / duration);
+                logText("video progress：" + progress + "%");
+            }
+        });
+        mATNativeView.setVisibility(View.VISIBLE);
+        mPanel.setVisibility(View.VISIBLE);
+        ad.registerViews(mATNativeView);
+        logConsole.success("[" + currentPlacementForLog() + "] 模版广告视图已绑定到预览区");
+    }
+
+    /** 模版信息流预览容器：AdbidNativeAdView 铺满预览区，不再复用以自渲染布局。 */
+    private void recreateExpressAdView() {
+        if (!(mPanel instanceof ViewGroup)) {
+            return;
+        }
+        ViewGroup panelGroup = (ViewGroup) mPanel;
+        panelGroup.removeAllViews();
+        FrameLayout wrapper = new FrameLayout(this);
+        wrapper.setLayoutParams(new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        AdbidNativeAdView nativeAdView = new AdbidNativeAdView(this);
+        nativeAdView.setId(R.id.native_ad_view);
+        nativeAdView.setLayoutParams(new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT));
+        nativeAdView.setBackgroundResource(android.R.color.transparent);
+        wrapper.addView(nativeAdView);
+        panelGroup.addView(wrapper);
+        mATNativeView = nativeAdView;
+    }
+
     private void initPlacementOptions() {
         availablePlacementOptions.clear();
         AdConfig adConfig = AdConfig.getAdConfig();
         drawPlacementOption = createPlacementOption(getString(R.string.app_native_slot_draw),
-                adConfig.getNativeUnitId());
+                adConfig.getNativeDrawUnitId());
         bottomPlacementOption = createPlacementOption(getString(R.string.app_native_slot_bottom),
-                adConfig.getNativeUnitId2());
+                adConfig.getNativeBannerUnitId());
         addPlacementOption(drawPlacementOption);
         addPlacementOption(bottomPlacementOption);
         if (availablePlacementOptions.isEmpty()) {
@@ -286,6 +390,14 @@ public class NativeAdActivity extends BaseActivity implements View.OnClickListen
         return !availablePlacementOptions.isEmpty() && !TextUtils.isEmpty(currentPlacementId);
     }
 
+    private boolean hasSlot() {
+        return mFeedLoader != null && mFeedLoader.hasSlot();
+    }
+
+    private String missingSlotTip() {
+        return mFeedLoader == null ? "信息流加载器未初始化" : mFeedLoader.getMissingSlotTip();
+    }
+
     @NonNull
     private String currentPlacementForLog() {
         return TextUtils.isEmpty(currentPlacementLabel) ? getString(R.string.app_native_slot_none) :
@@ -293,8 +405,8 @@ public class NativeAdActivity extends BaseActivity implements View.OnClickListen
     }
 
     private void updatePlacementUI() {
-        boolean hasPlacement = hasAvailablePlacement();
-        boolean showSettingCard = availablePlacementOptions.size() > 1;
+        boolean hasPlacement = hasSlot();
+        boolean showSettingCard = selfRender && availablePlacementOptions.size() > 1;
         mLayoutAdSettingCard.setVisibility(showSettingCard ? View.VISIBLE : View.GONE);
         mLayoutAdSlotTabs.setVisibility(showSettingCard ? View.VISIBLE : View.GONE);
         bindPlacementTab(mTVDrawTab, drawPlacementOption);
@@ -335,10 +447,14 @@ public class NativeAdActivity extends BaseActivity implements View.OnClickListen
         currentPlacementLabel = option.label;
         currentPlacementId = option.placementId;
         destroyAd();
-        releaseNativeLoader();
-        recreateNativeAdView();
+        releaseFeedLoader();
+        if (selfRender) {
+            recreateNativeAdView();
+        } else {
+            recreateExpressAdView();
+        }
         resetPreviewState();
-        initATNativeAd(currentPlacementId);
+        initFeedLoader();
         updatePlacementUI();
         logConsole.info("切换广告位: " + currentPlacementLabel);
     }
@@ -488,7 +604,7 @@ public class NativeAdActivity extends BaseActivity implements View.OnClickListen
     @Override protected void onDestroy() {
         super.onDestroy();
         destroyAd();
-        releaseNativeLoader();
+        releaseFeedLoader();
         logConsole.unbind();
     }
 
@@ -497,12 +613,16 @@ public class NativeAdActivity extends BaseActivity implements View.OnClickListen
             mNativeAd.destroy();
             mNativeAd = null;
         }
+        if (mExpressAd != null) {
+            mExpressAd.destroy();
+            mExpressAd = null;
+        }
     }
 
-    private void releaseNativeLoader() {
-        if (mATNative != null) {
-            mATNative.setAdListener(null);
-            mATNative = null;
+    private void releaseFeedLoader() {
+        if (mFeedLoader != null) {
+            mFeedLoader.destroy();
+            mFeedLoader = null;
         }
     }
 

@@ -1,4 +1,4 @@
-package com.yiman.ad.adbid.ad;
+package com.yiman.ad.ui;
 
 
 import static android.view.View.GONE;
@@ -24,6 +24,7 @@ import com.adbid.media.nativeAd.AdbidNativeAd;
 import com.adbid.media.nativeAd.AdbidNativeAdView;
 import com.adbid.media.nativeAd.AdbidNativeEventListener;
 import com.adbid.media.nativeAd.AdbidNativeVideoListener;
+import com.adbid.media.nativeExpress.AdbidNativeExpressAd;
 import com.adbid.utils.ViewUtils;
 import com.bumptech.glide.Glide;
 import com.yiman.ad.adbid.R;
@@ -52,7 +53,7 @@ public class NativeViewAdapter extends RecyclerView.Adapter {
     @Override
     public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         if (viewType == EXPRESS) {
-            View view = View.inflate(parent.getContext(), R.layout.native_express_item, null);
+            View view = View.inflate(parent.getContext(), R.layout.item_native_express_ad, null);
             return new NativeExpressAdHolder(view);
         } else if (viewType == NATIVE) {
             View view = View.inflate(parent.getContext(), R.layout.activity_feedtest_item, null);
@@ -66,11 +67,7 @@ public class NativeViewAdapter extends RecyclerView.Adapter {
     @Override
     public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, @SuppressLint("RecyclerView") int position) {
         if (holder instanceof NativeExpressAdHolder) {
-            /*((NativeExpressAdHolder) holder).nativeExpressView.removeAllViews();
-            View target = getItem(holder.getAdapterPosition()).nativeExpressAd.getNativeExpressView();
-            if (null != target.getParent())
-                ((ViewGroup) target.getParent()).removeView(target);
-            ((NativeExpressAdHolder) holder).nativeExpressView.addView(target, new ViewGroup.LayoutParams(-1, -2));*/
+            bindExpress((NativeExpressAdHolder) holder, position);
         } else if (holder instanceof NativeAdHolder) {
             AdbidNativeAd nativeAd = getItem(position).nativeAd;
             NativeAdHolder nativeHolder = (NativeAdHolder) holder;
@@ -184,6 +181,37 @@ public class NativeViewAdapter extends RecyclerView.Adapter {
         }
     }
 
+    private void bindExpress(@NonNull NativeExpressAdHolder holder, int position) {
+        if (position < 0 || position >= list.size()) {
+            return;
+        }
+        AdbidNativeExpressAd ad = list.get(position).nativeExpressAd;
+        if (ad == null || holder.adView == null) {
+            return;
+        }
+        ad.setEventListener(new AdbidNativeEventListener() {
+            @Override public void onImpression(@NonNull AdbidNativeAdView view,
+                                               @NonNull AdbidAdInfo adInfo) {
+                if (null != consoleCallback) consoleCallback.printMsg("模版信息流曝光成功");
+            }
+
+            @Override public void onNativeAdClick(@NonNull AdbidNativeAdView view,
+                                                  @NonNull AdbidAdInfo adInfo) {
+                if (null != consoleCallback) consoleCallback.printMsg("模版信息流被点击");
+            }
+
+            @Override public void onAdClose(@Nullable AdbidNativeAdView view) {
+                if (null != consoleCallback) consoleCallback.printMsg("模版信息流已关闭");
+                int index = holder.getBindingAdapterPosition();
+                if (index >= 0 && index < list.size()) {
+                    list.remove(index);
+                    notifyItemRemoved(index);
+                }
+            }
+        });
+        ad.registerViews(holder.adView);
+    }
+
     public TestShopBean getItem(int position) {
         return list.get(position);
     }
@@ -231,11 +259,11 @@ public class NativeViewAdapter extends RecyclerView.Adapter {
 
 
     private static class NativeExpressAdHolder extends RecyclerView.ViewHolder {
-        LinearLayout nativeExpressView;
+        AdbidNativeAdView adView;
 
         public NativeExpressAdHolder(View itemView) {
             super(itemView);
-            nativeExpressView = itemView.findViewById(R.id.native_express_layout);
+            adView = itemView.findViewById(R.id.native_express_ad_view);
         }
     }
 

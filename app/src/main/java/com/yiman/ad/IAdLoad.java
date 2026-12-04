@@ -59,4 +59,12 @@ public abstract class IAdLoad {
     public abstract void loadRecycleNative();
 
     public abstract void loadNativeDraw();
+
+    public abstract void loadNativeExpress();
+
+    public abstract void loadRecycleNativeExpress();
+
+    public abstract void loadNativeExpressDraw();
+
+    public abstract void loadNativeExpressCarousel();
 }

@@ -4,6 +4,11 @@
     <uses-sdk tools:overrideLibrary="com.limo.sdk.common,com.bytedance.gromore" />
 
 
+    <uses-permission
+        android:name="android.permission.QUERY_ALL_PACKAGES"/>
+
+
+
     <application
         android:name="com.yiman.ad.MyApplication"
         android:allowBackup="true"
@@ -17,14 +22,6 @@
         android:theme="@style/Theme.AdBid"
 
         tools:replace="android:allowBackup">
-
-        <meta-data
-            android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-6884834846391164~8898952281" />
-
-        <meta-data
-            android:name="com.google.android.gms.ads.AD_MANAGER_APP"
-            android:value="true" />
 
         <activity android:name=".ad.SplashActivity" />
         <activity android:name=".ad.BannerActivity" />
@@ -41,9 +38,14 @@
             </intent-filter>
         </activity>
 
-        <activity android:name=".ad.NativeAdActivity" />
-        <activity android:name=".ad.NativeAdDrawActivity" />
-        <activity android:name=".ad.NativeAdRecycleActivity" />
+        <!-- 信息流统一页面：自渲染 / 模版共用 -->
+        <activity android:name="com.yiman.ad.ui.NativeAdActivity" />
+        <activity android:name="com.yiman.ad.ui.NativeAdDrawActivity" />
+        <activity android:name="com.yiman.ad.ui.NativeAdRecycleActivity" />
+        <!-- exported 仅为便于 adb 自动化复现 -->
+        <activity
+            android:name="com.yiman.ad.ui.NativeAdCarouselActivity"
+            android:exported="true" />
 
 
 

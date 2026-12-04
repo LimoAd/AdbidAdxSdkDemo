@@ -42,28 +42,37 @@
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
-                <LinearLayout
+                <FrameLayout
                     android:id="@+id/rl_panel"
                     android:layout_width="match_parent"
                     android:layout_height="300dp"
                     android:layout_marginTop="8dp"
                     android:background="@drawable/bg_surface_chip"
-                    android:gravity="center"
-                    android:orientation="vertical"
                     android:padding="8dp"
                     android:visibility="invisible">
 
-                    <com.adbid.adx.ad.nativead.AxNativeAdContainer
-                        android:id="@+id/native_ad_view"
+                    <com.adbid.media.nativeAd.AdbidNativeAdView
+                        android:id="@+id/native_express_ad_view"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:background="@android:color/transparent">
+                        android:background="@android:color/transparent" />
 
-                        <include
-                            android:id="@+id/self_render_view"
-                            layout="@layout/layout_native_self" />
-                    </com.adbid.adx.ad.nativead.AxNativeAdContainer>
-                </LinearLayout>
+                    <TextView
+                        android:id="@+id/btn_native_express_close"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="top|end"
+                        android:background="@drawable/bg_badge_soft"
+                        android:paddingStart="10dp"
+                        android:paddingTop="5dp"
+                        android:paddingEnd="10dp"
+                        android:paddingBottom="5dp"
+                        android:text="关闭"
+                        android:textColor="@color/app_accent_dark"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        android:visibility="gone" />
+                </FrameLayout>
 
                 <LinearLayout
                     android:id="@+id/layout_video_control"
@@ -103,59 +112,51 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:background="@drawable/bg_surface_card"
-                android:orientation="vertical"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
                 android:padding="10dp">
 
-                <LinearLayout
-                    android:layout_width="match_parent"
+                <TextView
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/bg_surface_chip"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="12dp"
+                    android:paddingVertical="2dp"
+                    android:text="@string/app_native_action_title"
+                    android:textColor="@color/app_text_primary"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
                     android:gravity="center_vertical"
-                    android:minHeight="48dp"
-                    android:orientation="horizontal"
-                    android:paddingStart="12dp"
-                    android:paddingTop="8dp"
-                    android:paddingEnd="10dp"
-                    android:paddingBottom="8dp">
+                    android:minHeight="34dp"
+                    android:orientation="horizontal">
 
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/app_native_action_title"
-                        android:textColor="@color/app_text_primary"
-                        android:textSize="14sp"
-                        android:textStyle="bold" />
-
-                    <LinearLayout
+                    <Button
+                        android:id="@+id/load_ad_btn"
+                        style="@style/ActionLoadButtonStyle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
+                        android:text="@string/app_action_load" />
 
-                        <Button
-                            android:id="@+id/load_ad_btn"
-                            style="@style/ActionLoadButtonStyle"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/app_action_load" />
+                    <Button
+                        android:id="@+id/is_ad_ready_btn"
+                        style="@style/ActionReadyButtonStyle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:text="@string/app_action_ready" />
 
-                        <Button
-                            android:id="@+id/is_ad_ready_btn"
-                            style="@style/ActionReadyButtonStyle"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="8dp"
-                            android:text="@string/app_action_ready" />
-
-                        <Button
-                            android:id="@+id/show_ad_btn"
-                            style="@style/ActionShowButtonStyle"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="8dp"
-                            android:text="@string/app_action_show" />
-                    </LinearLayout>
+                    <Button
+                        android:id="@+id/show_ad_btn"
+                        style="@style/ActionShowButtonStyle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:text="@string/app_action_show" />
                 </LinearLayout>
             </LinearLayout>
 

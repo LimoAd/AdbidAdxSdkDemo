@@ -1,15 +1,21 @@
 package com.yiman.ad;
 
+import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
+import android.widget.Switch;
+import android.widget.TextView;
 
 import androidx.annotation.Nullable;
 
 import com.yiman.ad.adbid.AdbidAdLoad;
 import com.yiman.ad.adbid.R;
 import com.yiman.ad.adbid.view.TitleBar;
+import com.yiman.ad.load.NativeFeedLoad;
 import com.yiman.ad.log.MainLogConsole;
 import com.yiman.ad.log.ToastHub;
-import com.yiman.ad.utils.PreferencesUtils;
+import com.yiman.ad.ui.NativeAdCarouselActivity;
+import com.yiman.ad.utils.MMKVUtils;
 
 public class MainActivity extends BaseActivity {
 
@@ -30,18 +36,6 @@ public class MainActivity extends BaseActivity {
         ensureAdLoadSingleton();
 
         initAdActions();
-    }
-
-    void resetAdLoad() {
-        IAdLoad previous = AdbidAdLoad.getInstanceOrNull() ;
-        if (previous != null) {
-            previous.destroy();
-        }
-        ensureAdLoadSingleton();
-    }
-
-    private boolean isAdxMode() {
-        return PreferencesUtils.getBoolean("is_check_adx", false);
     }
 
     private IAdLoad ensureAdLoadSingleton() {
@@ -66,21 +60,58 @@ public class MainActivity extends BaseActivity {
     }
 
     private void initAdActions() {
+        final Switch nativeTemplateSwitch = findViewById(R.id.btn_native_template_switch);
+        final TextView nativeModeText = findViewById(R.id.text_native_mode);
+        boolean nativeTemplateMode = MMKVUtils.getBoolean("is_native_template", false);
+        nativeTemplateSwitch.setChecked(nativeTemplateMode);
+        nativeModeText.setText(nativeTemplateMode
+                ? R.string.app_native_mode_template : R.string.app_native_mode_self);
+        updateDrawEntryVisibility(nativeTemplateMode);
+        nativeTemplateSwitch.setOnCheckedChangeListener((button, checked) -> {
+            MMKVUtils.put("is_native_template", checked);
+            nativeModeText.setText(checked
+                    ? R.string.app_native_mode_template : R.string.app_native_mode_self);
+            updateDrawEntryVisibility(checked);
+            getLogConsole().info("信息流模式切换为：" + (checked ? "模版" : "自渲染"));
+        });
+
         findViewById(R.id.btn_ad_init_load).setOnClickListener(view -> {
             getLogConsole().info("广告初始化开始...");
             adLoad().init();
         });
         findViewById(R.id.btn_native_load).setOnClickListener(view -> {
-            getLogConsole().info("信息流广告开始加载单条自渲染...");
-            adLoad().loadNative();
+            if (nativeTemplateSwitch.isChecked()) {
+                getLogConsole().info("模版信息流开始加载单条...");
+                adLoad().loadNativeExpress();
+            } else {
+                getLogConsole().info("信息流广告开始加载单条自渲染...");
+                adLoad().loadNative();
+            }
         });
         findViewById(R.id.btn_native_load_list).setOnClickListener(view -> {
-            getLogConsole().info("信息流广告开始加载列表自渲染...");
-            adLoad().loadRecycleNative();
+            if (nativeTemplateSwitch.isChecked()) {
+                getLogConsole().info("模版信息流开始加载列表...");
+                adLoad().loadRecycleNativeExpress();
+            } else {
+                getLogConsole().info("信息流广告开始加载列表自渲染...");
+                adLoad().loadRecycleNative();
+            }
         });
         findViewById(R.id.btn_native_load_draw).setOnClickListener(view -> {
-            getLogConsole().info("信息流广告开始加载 Draw 自渲染...");
-            adLoad().loadNativeDraw();
+            if (nativeTemplateSwitch.isChecked()) {
+                getLogConsole().info("模版信息流开始加载 Draw 页...");
+                adLoad().loadNativeExpressDraw();
+            } else {
+                getLogConsole().info("信息流广告开始加载 Draw 自渲染...");
+                adLoad().loadNativeDraw();
+            }
+        });
+        findViewById(R.id.btn_native_load_carousel).setOnClickListener(view -> {
+            boolean selfRender = !nativeTemplateSwitch.isChecked();
+            getLogConsole().info("进入" + (selfRender ? "自渲染" : "模版") + "信息流轮播页...");
+            startActivity(new Intent(this,
+                    NativeAdCarouselActivity.class)
+                    .putExtra(NativeFeedLoad.EXTRA_SELF_RENDER, selfRender));
         });
 
         findViewById(R.id.btn_banner_load).setOnClickListener(view -> {
@@ -120,6 +151,13 @@ public class MainActivity extends BaseActivity {
             getLogConsole().info("开屏广告开始展示...");
             adLoad().showSplash(findViewById(R.id.frame_ad));
         });
+    }
+
+    private void updateDrawEntryVisibility(boolean templateMode) {
+        View drawButton = findViewById(R.id.btn_native_load_draw);
+        if (drawButton != null) {
+            drawButton.setVisibility(templateMode ? View.GONE : View.VISIBLE);
+        }
     }
 
     private void showReadyToast(String adName, boolean ready) {

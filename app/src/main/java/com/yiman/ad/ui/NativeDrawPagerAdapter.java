@@ -1,4 +1,4 @@
-package com.yiman.ad.adbid.ad;
+package com.yiman.ad.ui;
 
 import static android.view.View.GONE;
 import static android.view.View.VISIBLE;

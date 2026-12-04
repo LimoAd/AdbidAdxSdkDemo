@@ -1,4 +1,4 @@
-package com.yiman.ad.adbid.ad;
+package com.yiman.ad.ui;
 
 import android.os.Bundle;
 import android.util.Log;
@@ -10,15 +10,13 @@ import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.viewpager2.widget.ViewPager2;
 
-import com.adbid.media.AdbidError;
-import com.adbid.media.ad.AdbidNativeLoader;
 import com.adbid.media.nativeAd.AdbidNativeAd;
-import com.adbid.media.nativeOverseas.NativeAdbidLoadListener;
 import com.yiman.ad.BaseActivity;
-import com.yiman.ad.adbid.AdConfig;
 import com.yiman.ad.adbid.R;
 import com.yiman.ad.adbid.bean.TestShopBean;
 import com.yiman.ad.adbid.view.TitleBar;
+import com.yiman.ad.load.NativeFeedLoad;
+import com.yiman.ad.load.NativeFeedLoadFactory;
 
 import org.json.JSONArray;
 import org.json.JSONTokener;
@@ -42,6 +40,7 @@ public class NativeAdDrawActivity extends BaseActivity implements NativeDrawPage
     private JSONArray jsonArray;
     private boolean isRequestingAd;
     private int pendingAdRequestCount;
+    private NativeFeedLoad feedLoader;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -74,7 +73,23 @@ public class NativeAdDrawActivity extends BaseActivity implements NativeDrawPage
             }
         });
 
+        initFeedLoader();
         loadData();
+    }
+
+    private void initFeedLoader() {
+        // Draw 仅支持自渲染
+        feedLoader = NativeFeedLoadFactory.create(this, true, null,
+                new NativeFeedLoad.Listener() {
+                    @Override public void onSelfRenderLoaded(@NonNull AdbidNativeAd ad) { }
+
+                    @Override public void onExpressLoaded(
+                            @NonNull com.adbid.media.nativeExpress.AdbidNativeExpressAd ad) { }
+
+                    @Override public void onFailed(@NonNull String message) {
+                        printMsg(message);
+                    }
+                });
     }
 
     private void loadData() {
@@ -154,10 +169,16 @@ public class NativeAdDrawActivity extends BaseActivity implements NativeDrawPage
         pendingAdSlots.add(slotIndex);
         pendingAdRequestCount++;
         isRequestingAd = true;
-        AdbidNativeLoader nativeLoader = new AdbidNativeLoader(this,
-                AdConfig.getAdConfig().getNativeUnitId(), new NativeAdbidLoadListener() {
+        if (feedLoader == null || !feedLoader.hasSlot()) {
+            pendingAdSlots.remove(slotIndex);
+            pendingAdRequestCount = Math.max(0, pendingAdRequestCount - 1);
+            isRequestingAd = pendingAdRequestCount > 0;
+            printMsg(feedLoader == null ? "信息流加载器未初始化" : feedLoader.getMissingSlotTip());
+            return;
+        }
+        feedLoader.loadSelfRender(new NativeFeedLoad.SelfRenderCallback() {
             @Override
-            public void onNativeAdLoaded(@NonNull AdbidNativeAd nativeAd) {
+            public void onLoaded(@NonNull AdbidNativeAd nativeAd) {
                 pendingAdSlots.remove(slotIndex);
                 pendingAdRequestCount = Math.max(0, pendingAdRequestCount - 1);
                 if (slotIndex < drawList.size()
@@ -174,15 +195,13 @@ public class NativeAdDrawActivity extends BaseActivity implements NativeDrawPage
             }
 
             @Override
-            public void onNativeAdLoadFail(@NonNull AdbidError adError) {
+            public void onFailed(@NonNull String message) {
                 pendingAdSlots.remove(slotIndex);
                 pendingAdRequestCount = Math.max(0, pendingAdRequestCount - 1);
                 isRequestingAd = pendingAdRequestCount > 0;
-                printMsg("信息流加载失败: " + adError.getMessage());
+                printMsg("信息流加载失败: " + message);
             }
         });
-        String token = getIntent().getStringExtra("s2s_token");
-        nativeLoader.loadAd(token);
     }
 
     @Override
@@ -202,6 +221,10 @@ public class NativeAdDrawActivity extends BaseActivity implements NativeDrawPage
     protected void onDestroy() {
         super.onDestroy();
         pendingAdSlots.clear();
+        if (feedLoader != null) {
+            feedLoader.destroy();
+            feedLoader = null;
+        }
         for (TestShopBean item : drawList) {
             if (item.nativeAd != null) {
                 item.nativeAd.destroy();
