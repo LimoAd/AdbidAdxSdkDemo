@@ -24,7 +24,6 @@ public class PlatformManager {
             mItemList = GSON.fromJson(data, ITEM_LIST_TYPE);
         } else {
             mItemList.add(new ItemModel("领摩", true, CQYzPlatform.LM.getLabel()));
-            mItemList.add(new ItemModel("领摩新", true, CQYzPlatform.LMX.getLabel()));
             mItemList.add(new ItemModel("酷盈S2S", true, CQYzPlatform.KuYing.getLabel()));
             mItemList.add(new ItemModel("穿山甲", true, CQYzPlatform.CSJ.getLabel()));
             mItemList.add(new ItemModel("优量汇", true, CQYzPlatform.GDT.getLabel()));
