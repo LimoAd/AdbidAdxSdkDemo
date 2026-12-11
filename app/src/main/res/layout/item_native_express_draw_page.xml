@@ -4,7 +4,7 @@
     android:layout_height="match_parent"
     android:background="@android:color/black">
 
-    <com.adbid.media.nativeAd.AdbidNativeAdView
+    <com.yfanads.ads.az.media.nativeAd.AdbidNativeAdView
         android:id="@+id/native_express_ad_view"
         android:layout_width="match_parent"
         android:layout_height="match_parent"

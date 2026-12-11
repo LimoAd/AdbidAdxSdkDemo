@@ -69,7 +69,7 @@ dependencies {
     implementation 'com.tencent:mmkv:1.3.14'
 
     //必选：领摩加载库
-    implementation(files("libs/adbid_sdk_2.1.0.29_1211_1709.aar"))
+    implementation(files("libs/adbid_sdk_2.1.0.29_1211_1738.aar"))
 
 
     //选择性接入(强烈建议)：微信小程序,有利于提高收益

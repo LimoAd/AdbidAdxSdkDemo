@@ -2,9 +2,9 @@ package com.yiman.ad.adbid.platform;
 
 import android.text.TextUtils;
 
-import com.adbid.media.AdBidPlatform;
-import com.adbid.sdk.AdbidSdk;
-import com.adbid.sdk.AdbidSdkConfiguration;
+import com.yfanads.ads.az.media.AdBidPlatform;
+import com.yfanads.ads.az.sdk.AdbidSdk;
+import com.yfanads.ads.az.sdk.AdbidSdkConfiguration;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import com.yiman.ad.utils.MMKVUtils;

@@ -6,9 +6,9 @@ import android.text.TextUtils;
 
 import androidx.annotation.Nullable;
 
-import com.adbid.media.Logger;
-import com.adbid.sdk.AdbidSdk;
-import com.adbid.sdk.AdbidSdkInfoCallback;
+import com.yfanads.ads.az.media.Logger;
+import com.yfanads.ads.az.sdk.AdbidSdk;
+import com.yfanads.ads.az.sdk.AdbidSdkInfoCallback;
 import com.yiman.ad.adbid.AdConfig;
 
 import org.json.JSONObject;

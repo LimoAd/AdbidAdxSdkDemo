@@ -51,7 +51,7 @@
                     android:padding="8dp"
                     android:visibility="invisible">
 
-                    <com.adbid.media.nativeAd.AdbidNativeAdView
+                    <com.yfanads.ads.az.media.nativeAd.AdbidNativeAdView
                         android:id="@+id/native_express_ad_view"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"

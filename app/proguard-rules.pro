@@ -25,6 +25,9 @@
 -keep class * extends com.bumptech.glide.module.AppGlideModule {
  <init>(...);
 }
+
+-keep class com.yiman.ad.** { *; }
+
 -keep public enum com.bumptech.glide.load.ImageHeaderParser$** {
   **[] $VALUES;
   public *;
@@ -33,7 +36,7 @@
 
 -dontwarn com.bumptech.glide.load.resource.bitmap.VideoDecoder
 
-# 领摩 ADX SDK 通过反射调用 Glide（com.adbid.adx.ad.n0），类名与方法名都不能被混淆
+# 领摩 ADX SDK 通过反射调用 Glide，类名与方法名都不能被混淆
 -keep public class com.bumptech.glide.Glide {
     public static *** with(...);
 }

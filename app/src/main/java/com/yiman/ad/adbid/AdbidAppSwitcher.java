@@ -7,7 +7,7 @@ import android.os.Process;
 
 import androidx.annotation.NonNull;
 
-import com.adbid.sdk.AdbidSdkConfiguration;
+import com.yfanads.ads.az.sdk.AdbidSdkConfiguration;
 import com.yiman.ad.appswitch.AppSwitchDialog;
 import com.yiman.ad.log.ToastHub;
 

@@ -1,7 +1,7 @@
 package com.yiman.ad.adbid.bean;
 
-import com.adbid.media.nativeAd.AdbidNativeAd;
-import com.adbid.media.nativeExpress.AdbidNativeExpressAd;
+import com.yfanads.ads.az.media.nativeAd.AdbidNativeAd;
+import com.yfanads.ads.az.media.nativeExpress.AdbidNativeExpressAd;
 
 import java.util.List;
 

@@ -11,9 +11,9 @@ import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.adbid.media.AdbidError;
-import com.adbid.media.nativeAd.AdbidNativeAd;
-import com.adbid.media.nativeExpress.AdbidNativeExpressAd;
+import com.yfanads.ads.az.media.AdbidError;
+import com.yfanads.ads.az.media.nativeAd.AdbidNativeAd;
+import com.yfanads.ads.az.media.nativeExpress.AdbidNativeExpressAd;
 import com.yiman.ad.BaseActivity;
 import com.yiman.ad.adbid.R;
 import com.yiman.ad.adbid.bean.TestShopBean;

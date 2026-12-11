@@ -3,8 +3,8 @@ package com.yiman.ad.load;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.adbid.media.nativeAd.AdbidNativeAd;
-import com.adbid.media.nativeExpress.AdbidNativeExpressAd;
+import com.yfanads.ads.az.media.nativeAd.AdbidNativeAd;
+import com.yfanads.ads.az.media.nativeExpress.AdbidNativeExpressAd;
 
 /**
  * 信息流加载中立接口：页面只依赖该接口，通过 {@link NativeFeedLoadFactory}

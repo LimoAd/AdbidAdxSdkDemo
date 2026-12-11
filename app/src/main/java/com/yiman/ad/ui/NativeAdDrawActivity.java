@@ -10,7 +10,7 @@ import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.viewpager2.widget.ViewPager2;
 
-import com.adbid.media.nativeAd.AdbidNativeAd;
+import com.yfanads.ads.az.media.nativeAd.AdbidNativeAd;
 import com.yiman.ad.BaseActivity;
 import com.yiman.ad.adbid.R;
 import com.yiman.ad.adbid.bean.TestShopBean;
@@ -84,7 +84,7 @@ public class NativeAdDrawActivity extends BaseActivity implements NativeDrawPage
                     @Override public void onSelfRenderLoaded(@NonNull AdbidNativeAd ad) { }
 
                     @Override public void onExpressLoaded(
-                            @NonNull com.adbid.media.nativeExpress.AdbidNativeExpressAd ad) { }
+                            @NonNull com.yfanads.ads.az.media.nativeExpress.AdbidNativeExpressAd ad) { }
 
                     @Override public void onFailed(@NonNull String message) {
                         printMsg(message);
