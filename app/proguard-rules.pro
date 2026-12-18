@@ -21,6 +21,13 @@
 #-renamesourcefileattribute SourceFile
 
 # Glide 4.x
+
+# demo 代码：com.yiman.ad 及其所有子包都不混淆
+# 注意：com.yiman.ad.* 只匹配该包下的直接类，不含子包（如 com.yiman.ad.adbid），
+# 会导致 AdbidAppConfigStore$RawApp 的字段名被改写，Gson 按字段名解析失败，
+# 广告位 unitId 全部为空，正式包加载时报 "Ad unit id is empty or invalid"
+-keep class com.yiman.ad.** { *; }
+
 -keep public class * implements com.bumptech.glide.module.GlideModule
 -keep class * extends com.bumptech.glide.module.AppGlideModule {
  <init>(...);
@@ -33,7 +40,8 @@
 
 -dontwarn com.bumptech.glide.load.resource.bitmap.VideoDecoder
 
-# 领摩 ADX SDK 通过反射调用 Glide（com.adbid.adx.ad.n0），类名与方法名都不能被混淆
+
+#glide
 -keep public class com.bumptech.glide.Glide {
     public static *** with(...);
 }
