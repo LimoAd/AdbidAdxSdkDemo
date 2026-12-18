@@ -20,7 +20,7 @@ public class AdConfig {
 
 
 
-    public static final String DEFAULT_APP_ID = "10001";
+    public static final String DEFAULT_APP_ID = "10075";
     private static final Map<String, AdConfig> configMap = new HashMap<>();
 
     private static boolean s2sBiddingEnabled = false;
@@ -35,7 +35,7 @@ public class AdConfig {
 
 
     static {
-        configMap.put("10001", new AdConfig("10001", "MTc1MjcyMDQyMjgwOQ=="));
+        configMap.put("10075", new AdConfig("10075", "MTc5NDM2MzY3MDcxNQ=="));
     }
 
     public static IAdLoad getAdLoad(@NonNull Context context, @NonNull MainLogConsole logConsole) {
