@@ -16,14 +16,14 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.adbid.media.AdbidAdInfo;
-import com.adbid.media.AdbidError;
-import com.adbid.media.nativeAd.AdbidNativeAd;
-import com.adbid.media.nativeAd.AdbidNativeAdView;
-import com.adbid.media.nativeAd.AdbidNativeEventListener;
-import com.adbid.media.nativeAd.AdbidNativeVideoListener;
-import com.adbid.media.nativeExpress.AdbidNativeExpressAd;
-import com.adbid.utils.ViewUtils;
+import com.hy.richmob.lm.media.RichLMAdInfo;
+import com.hy.richmob.lm.media.RichLMError;
+import com.hy.richmob.lm.media.nativeAd.RichLMNativeAd;
+import com.hy.richmob.lm.media.nativeAd.RichLMNativeAdView;
+import com.hy.richmob.lm.media.nativeAd.RichLMNativeEventListener;
+import com.hy.richmob.lm.media.nativeAd.RichLMNativeVideoListener;
+import com.hy.richmob.lm.media.nativeExpress.RichLMNativeExpressAd;
+import com.hy.richmob.lm.utils.ViewUtils;
 import com.yiman.ad.BaseActivity;
 import com.yiman.ad.DemoRequestUtils;
 import com.yiman.ad.adbid.AdConfig;
@@ -55,8 +55,8 @@ public class NativeAdCarouselActivity extends BaseActivity {
     private FrameLayout containerFl;
     private NativeFeedLoad feedLoader;
     private boolean selfRender;
-    private AdbidNativeAd mNativeAd;
-    private AdbidNativeExpressAd mExpressAd;
+    private RichLMNativeAd mNativeAd;
+    private RichLMNativeExpressAd mExpressAd;
     private String placementId;
 
     @Override
@@ -79,12 +79,12 @@ public class NativeAdCarouselActivity extends BaseActivity {
     private void initLoader() {
         feedLoader = NativeFeedLoadFactory.create(this, selfRender, null,
                 new NativeFeedLoad.Listener() {
-            @Override public void onSelfRenderLoaded(@NonNull AdbidNativeAd ad) {
+            @Override public void onSelfRenderLoaded(@NonNull RichLMNativeAd ad) {
                 logConsole.success("信息流加载成功");
                 showAd(ad);
             }
 
-            @Override public void onExpressLoaded(@NonNull AdbidNativeExpressAd ad) {
+            @Override public void onExpressLoaded(@NonNull RichLMNativeExpressAd ad) {
                 logConsole.success("模版信息流加载成功");
                 showExpressAd(ad);
             }
@@ -125,28 +125,28 @@ public class NativeAdCarouselActivity extends BaseActivity {
         feedLoader.load();
     }
 
-    private void showAd(@NonNull AdbidNativeAd nativeAd) {
+    private void showAd(@NonNull RichLMNativeAd nativeAd) {
         if (mNativeAd != null) {
             mNativeAd.destroy();
         }
         mNativeAd = nativeAd;
-        mNativeAd.setEventListener(new AdbidNativeEventListener() {
+        mNativeAd.setEventListener(new RichLMNativeEventListener() {
             @Override
-            public void onImpression(@NonNull AdbidNativeAdView view, @NonNull AdbidAdInfo adInfo) {
+            public void onImpression(@NonNull RichLMNativeAdView view, @NonNull RichLMAdInfo adInfo) {
                 logConsole.success("信息流曝光成功");
             }
 
             @Override
-            public void onNativeAdClick(@NonNull AdbidNativeAdView view, @NonNull AdbidAdInfo adInfo) {
+            public void onNativeAdClick(@NonNull RichLMNativeAdView view, @NonNull RichLMAdInfo adInfo) {
                 logConsole.info("信息流被点击");
             }
 
             @Override
-            public void onAdClose(@Nullable AdbidNativeAdView view) {
+            public void onAdClose(@Nullable RichLMNativeAdView view) {
                 logConsole.warning("信息流已关闭");
             }
         });
-        mNativeAd.setVideoListener(new AdbidNativeVideoListener() {
+        mNativeAd.setVideoListener(new RichLMNativeVideoListener() {
             @Override
             public void onVideoStart() {
                 logConsole.info("视频开始播放");
@@ -168,7 +168,7 @@ public class NativeAdCarouselActivity extends BaseActivity {
             }
 
             @Override
-            public void onVideoError(AdbidError error) {
+            public void onVideoError(RichLMError error) {
                 logConsole.error("视频播放失败: " + error.getMessage());
             }
 
@@ -178,7 +178,7 @@ public class NativeAdCarouselActivity extends BaseActivity {
             }
         });
 
-        AdbidNativeAdView nativeAdView = new AdbidNativeAdView(this);
+        RichLMNativeAdView nativeAdView = new RichLMNativeAdView(this);
         nativeAdView.setLayoutParams(new ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         LayoutInflater.from(this).inflate(R.layout.layout_native_self, nativeAdView, true);
@@ -190,28 +190,28 @@ public class NativeAdCarouselActivity extends BaseActivity {
         logConsole.success("广告已加入轮播第 " + (CAROUSEL_AD_PAGE_INDEX + 1) + " 页");
     }
 
-    private void showExpressAd(@NonNull AdbidNativeExpressAd ad) {
+    private void showExpressAd(@NonNull RichLMNativeExpressAd ad) {
         if (mExpressAd != null && mExpressAd != ad) {
             mExpressAd.destroy();
         }
         mExpressAd = ad;
-        ad.setEventListener(new AdbidNativeEventListener() {
-            @Override public void onImpression(@NonNull AdbidNativeAdView view,
-                                               @NonNull AdbidAdInfo adInfo) {
+        ad.setEventListener(new RichLMNativeEventListener() {
+            @Override public void onImpression(@NonNull RichLMNativeAdView view,
+                                               @NonNull RichLMAdInfo adInfo) {
                 logConsole.success("模版信息流曝光成功");
             }
 
-            @Override public void onNativeAdClick(@NonNull AdbidNativeAdView view,
-                                                  @NonNull AdbidAdInfo adInfo) {
+            @Override public void onNativeAdClick(@NonNull RichLMNativeAdView view,
+                                                  @NonNull RichLMAdInfo adInfo) {
                 logConsole.info("模版信息流被点击");
             }
 
-            @Override public void onAdClose(@NonNull AdbidNativeAdView view) {
+            @Override public void onAdClose(@NonNull RichLMNativeAdView view) {
                 logConsole.warning("模版信息流已关闭");
                 showTip("广告已关闭");
             }
         });
-        ad.setVideoListener(new AdbidNativeVideoListener() {
+        ad.setVideoListener(new RichLMNativeVideoListener() {
             @Override public void onVideoStart() {
                 logConsole.info("视频开始播放");
             }
@@ -228,7 +228,7 @@ public class NativeAdCarouselActivity extends BaseActivity {
                 logConsole.info("视频播放完毕");
             }
 
-            @Override public void onVideoError(AdbidError error) {
+            @Override public void onVideoError(RichLMError error) {
                 logConsole.error("视频播放失败: " + error.getMessage());
             }
 
@@ -237,7 +237,7 @@ public class NativeAdCarouselActivity extends BaseActivity {
             }
         });
 
-        AdbidNativeAdView nativeAdView = new AdbidNativeAdView(this);
+        RichLMNativeAdView nativeAdView = new RichLMNativeAdView(this);
         containerFl.removeAllViews();
         containerFl.addView(nativeAdView, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));

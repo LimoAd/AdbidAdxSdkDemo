@@ -6,17 +6,17 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.adbid.media.AdbidAdInfo;
-import com.adbid.media.AdbidError;
-import com.adbid.media.AdbidListener;
-import com.adbid.media.ad.AdbidAppOpen;
+import com.hy.richmob.lm.media.RichLMAdInfo;
+import com.hy.richmob.lm.media.RichLMError;
+import com.hy.richmob.lm.media.RichLMListener;
+import com.hy.richmob.lm.media.ad.RichLMAppOpen;
 import com.yiman.ad.adbid.AdConfig;
 import com.yiman.ad.BaseActivity;
 import com.yiman.ad.adbid.R;
 import com.yiman.ad.adbid.view.TitleBar;
 
 public class SplashActivity extends BaseActivity {
-    private AdbidAppOpen appOpenAd;
+    private RichLMAppOpen appOpenAd;
 
     @Override protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -25,11 +25,11 @@ public class SplashActivity extends BaseActivity {
         titleBar.setTitle(R.string.app_spalsh_name);
         titleBar.setListener(view -> finish());
         //创建开屏广告实例
-        appOpenAd = new AdbidAppOpen(AdConfig.getAdConfig().getSplashUnitId());
+        appOpenAd = new RichLMAppOpen(AdConfig.getAdConfig().getSplashUnitId());
 
         //设置广告监听
-        appOpenAd.setAdListener(new AdbidListener() {
-            @Override public void onAdLoad(@NonNull AdbidAdInfo adInfo) {
+        appOpenAd.setAdListener(new RichLMListener() {
+            @Override public void onAdLoad(@NonNull RichLMAdInfo adInfo) {
                 //获取广告价格，单位分
                 double ecpm = adInfo.getPrice();
                 log( "开屏广告加载成功，ecpm: " + ecpm);
@@ -40,25 +40,25 @@ public class SplashActivity extends BaseActivity {
             }
 
             @Override
-            public void onAdLoadFail(@Nullable String adUnitId, @NonNull AdbidError error) {
+            public void onAdLoadFail(@Nullable String adUnitId, @NonNull RichLMError error) {
                 log( "开屏广告加载失败");
             }
 
-            @Override public void onAdDisplayed(@NonNull AdbidAdInfo adInfo) {
+            @Override public void onAdDisplayed(@NonNull RichLMAdInfo adInfo) {
                 log( "开屏广告展示");
 
             }
 
             @Override
-            public void onAdDisplayedFailed(@Nullable AdbidAdInfo adInfo,@NonNull AdbidError error) {
+            public void onAdDisplayedFailed(@Nullable RichLMAdInfo adInfo,@NonNull RichLMError error) {
                 log( "开屏广告失败：" + error.getMessage());
             }
 
-            @Override public void onAdHidden(@NonNull AdbidAdInfo adInfo) {
+            @Override public void onAdHidden(@NonNull RichLMAdInfo adInfo) {
                 log( "开屏广告关闭");
             }
 
-            @Override public void onAdClicked(@NonNull AdbidAdInfo adInfo) {
+            @Override public void onAdClicked(@NonNull RichLMAdInfo adInfo) {
                 log( "开屏广告触发点击");
             }
         });

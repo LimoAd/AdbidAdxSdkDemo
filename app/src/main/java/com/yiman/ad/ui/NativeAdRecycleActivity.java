@@ -11,9 +11,9 @@ import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.adbid.media.AdbidError;
-import com.adbid.media.nativeAd.AdbidNativeAd;
-import com.adbid.media.nativeExpress.AdbidNativeExpressAd;
+import com.hy.richmob.lm.media.RichLMError;
+import com.hy.richmob.lm.media.nativeAd.RichLMNativeAd;
+import com.hy.richmob.lm.media.nativeExpress.RichLMNativeExpressAd;
 import com.yiman.ad.BaseActivity;
 import com.yiman.ad.adbid.R;
 import com.yiman.ad.adbid.bean.TestShopBean;
@@ -47,7 +47,7 @@ public class NativeAdRecycleActivity extends BaseActivity implements NativeViewA
         selfRender = getIntent().getBooleanExtra(NativeFeedLoad.EXTRA_SELF_RENDER, true);
         feedLoader = NativeFeedLoadFactory.create(this, selfRender, null,
                 new NativeFeedLoad.Listener() {
-            @Override public void onSelfRenderLoaded(@NonNull AdbidNativeAd ad) {
+            @Override public void onSelfRenderLoaded(@NonNull RichLMNativeAd ad) {
                 TestShopBean bean = new TestShopBean();
                 bean.itemType = NativeViewAdapter.NATIVE;
                 bean.nativeAd = ad;
@@ -55,7 +55,7 @@ public class NativeAdRecycleActivity extends BaseActivity implements NativeViewA
                 printMsg("信息流加载成功");
             }
 
-            @Override public void onExpressLoaded(@NonNull AdbidNativeExpressAd ad) {
+            @Override public void onExpressLoaded(@NonNull RichLMNativeExpressAd ad) {
                 TestShopBean bean = new TestShopBean();
                 bean.itemType = NativeViewAdapter.EXPRESS;
                 bean.nativeExpressAd = ad;

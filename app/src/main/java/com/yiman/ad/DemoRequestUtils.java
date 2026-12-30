@@ -6,9 +6,9 @@ import android.text.TextUtils;
 
 import androidx.annotation.Nullable;
 
-import com.adbid.media.Logger;
-import com.adbid.sdk.AdbidSdk;
-import com.adbid.sdk.AdbidSdkInfoCallback;
+import com.hy.richmob.lm.media.Logger;
+import com.hy.richmob.lm.sdk.RichLMSdk;
+import com.hy.richmob.lm.sdk.RichLMSdkInfoCallback;
 import com.yiman.ad.adbid.AdConfig;
 
 import org.json.JSONObject;
@@ -43,7 +43,7 @@ public class DemoRequestUtils {
                     "\"model\":\"22041211AC\",\"width\":1440,\"height\":3036,\"os_type\":1," +
                     "\"os_version\":\"13\",\"user_agent\":\"Mozilla\\/5.0 (Linux; Android 13; " +
                     "22041211AC Build\\/TP1A.220624.014; wv) AppleWebKit\\/537.36 (KHTML, like " +
-                    "Gecko) Version\\/4.0 Chrome\\/147.0.7727.55 Mobile Safari\\/537.36\",\"density\":3.7375,\"orientation\":2,\"imsi\":\"\",\"client_time\":\"2026-05-09 11:05:09.166+0800\",\"net_work\":{\"ip\":\"124.127.72.83\",\"ip_v6\":\"{ccmni0=[2408:8509:24c0:70da:18ad:c220:18c0:dedc], ccmni1=[2408:8409:2521:3de:18ad:c220:1e21:e7ac]}\",\"isp_type\":46001,\"network_type\":0},\"geo\":{}},\"zone\":{\"id\":\"AD_UNIT_ID\",\"num\":1,\"min_price\":0,\"ad_format\":1},\"app\":{\"app_id\":\"APP_ID\",\"bundle\":\"com.adbid.sdk.demo\",\"version\":\"SDK_VERSION\",\"app_name\":\"%E9%A2%86%E6%91%A9%E5%B9%BF%E5%91%8A%E6%B5%8B%E8%AF%95\"},\"ext\":{\"sdk_info\":\"SDK_INFO\"}}";
+                    "Gecko) Version\\/4.0 Chrome\\/147.0.7727.55 Mobile Safari\\/537.36\",\"density\":3.7375,\"orientation\":2,\"imsi\":\"\",\"client_time\":\"2026-05-09 11:05:09.166+0800\",\"net_work\":{\"ip\":\"124.127.72.83\",\"ip_v6\":\"{ccmni0=[2408:8509:24c0:70da:18ad:c220:18c0:dedc], ccmni1=[2408:8409:2521:3de:18ad:c220:1e21:e7ac]}\",\"isp_type\":46001,\"network_type\":0},\"geo\":{}},\"zone\":{\"id\":\"AD_UNIT_ID\",\"num\":1,\"min_price\":0,\"ad_format\":1},\"app\":{\"app_id\":\"APP_ID\",\"bundle\":\"com.hy.richmob.lm.sdk.demo\",\"version\":\"SDK_VERSION\",\"app_name\":\"%E9%A2%86%E6%91%A9%E5%B9%BF%E5%91%8A%E6%B5%8B%E8%AF%95\"},\"ext\":{\"sdk_info\":\"SDK_INFO\"}}";
 
 
     private static final Handler MAIN_HANDLER = new Handler(Looper.getMainLooper());
@@ -100,8 +100,8 @@ public class DemoRequestUtils {
 
                 long time = System.currentTimeMillis();
 
-                AdbidSdk.getInstance(MyApplication.myApplication.getApplicationContext())
-                        .getSdkInfo(posId, new AdbidSdkInfoCallback() {
+                RichLMSdk.getInstance(MyApplication.myApplication.getApplicationContext())
+                        .getSdkInfo(posId, new RichLMSdkInfoCallback() {
                             @Override public void onInfoCallback(String info) {
                                 Logger.d(TAG,"onInfoCallback time " +
                                         (System.currentTimeMillis() - time));
@@ -114,7 +114,7 @@ public class DemoRequestUtils {
                                     String postData = POST_DATA.replace("AD_UNIT_ID", posId)
                                             .replace("SDK_INFO", info)
                                             .replace("APP_ID", AdConfig.getAdConfig().getAppId())
-                                            .replace("SDK_VERSION",AdbidSdk.VERSION)
+                                            .replace("SDK_VERSION",RichLMSdk.VERSION)
                                             .replace("OA_ID","f89b6f636f4ed58f");
                                     Logger.d(TAG,"postData = " + postData);
                                     byte[] postDataBytes =

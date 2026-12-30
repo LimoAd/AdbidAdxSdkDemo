@@ -2,9 +2,9 @@ package com.yiman.ad.adbid.platform;
 
 import android.text.TextUtils;
 
-import com.adbid.media.AdBidPlatform;
-import com.adbid.sdk.AdbidSdk;
-import com.adbid.sdk.AdbidSdkConfiguration;
+import com.hy.richmob.lm.media.RichLMPlatform;
+import com.hy.richmob.lm.sdk.RichLMSdk;
+import com.hy.richmob.lm.sdk.RichLMSdkConfiguration;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import com.yiman.ad.utils.MMKVUtils;
@@ -47,34 +47,34 @@ public class PlatformManager {
     @NonNull
     private static List<ItemModel> buildDefaultCatalog() {
         List<ItemModel> list = new ArrayList<>();
-        list.add(new ItemModel("领摩", true, AdBidPlatform.LM.getLabel()));
-        list.add(new ItemModel("酷盈S2S", true, AdBidPlatform.KuYing.getLabel()));
-        list.add(new ItemModel("瑞狮S2S", true, AdBidPlatform.Vlion.getLabel()));
-        list.add(new ItemModel("穿山甲", true, AdBidPlatform.CSJ.getLabel()));
-        list.add(new ItemModel("优量汇", true, AdBidPlatform.GDT.getLabel()));
-        list.add(new ItemModel("快手", true, AdBidPlatform.KS.getLabel()));
-        list.add(new ItemModel("汇川", true, AdBidPlatform.HuiChuan.getLabel()));
-        list.add(new ItemModel("TopOn", true, AdBidPlatform.TaKu.getLabel()));
-        list.add(new ItemModel("AdHub", true, AdBidPlatform.AMPS.getLabel()));
-        list.add(new ItemModel("优必客思", true, AdBidPlatform.UBX.getLabel()));
-        list.add(new ItemModel("Sigmob", true, AdBidPlatform.Sigmob.getLabel()));
-        list.add(new ItemModel("美数", true, AdBidPlatform.MS.getLabel()));
-        list.add(new ItemModel("Funlink", true, AdBidPlatform.FL.getLabel()));
-        list.add(new ItemModel("萤石", true, AdBidPlatform.Ezviz.getLabel()));
-        list.add(new ItemModel("脉盟", true, AdBidPlatform.MaiMeng.getLabel()));
-        list.add(new ItemModel("快友", true, AdBidPlatform.KuaiYou.getLabel()));
-        list.add(new ItemModel("聚推", true, AdBidPlatform.JuTui.getLabel()));
+        list.add(new ItemModel("领摩", true, RichLMPlatform.LM.getLabel()));
+        list.add(new ItemModel("酷盈S2S", true, RichLMPlatform.KuYing.getLabel()));
+        list.add(new ItemModel("瑞狮S2S", true, RichLMPlatform.Vlion.getLabel()));
+        list.add(new ItemModel("穿山甲", true, RichLMPlatform.CSJ.getLabel()));
+        list.add(new ItemModel("优量汇", true, RichLMPlatform.GDT.getLabel()));
+        list.add(new ItemModel("快手", true, RichLMPlatform.KS.getLabel()));
+        list.add(new ItemModel("汇川", true, RichLMPlatform.HuiChuan.getLabel()));
+        list.add(new ItemModel("TopOn", true, RichLMPlatform.TaKu.getLabel()));
+        list.add(new ItemModel("AdHub", true, RichLMPlatform.AMPS.getLabel()));
+        list.add(new ItemModel("优必客思", true, RichLMPlatform.UBX.getLabel()));
+        list.add(new ItemModel("Sigmob", true, RichLMPlatform.Sigmob.getLabel()));
+        list.add(new ItemModel("美数", true, RichLMPlatform.MS.getLabel()));
+        list.add(new ItemModel("Funlink", true, RichLMPlatform.FL.getLabel()));
+        list.add(new ItemModel("萤石", true, RichLMPlatform.Ezviz.getLabel()));
+        list.add(new ItemModel("脉盟", true, RichLMPlatform.MaiMeng.getLabel()));
+        list.add(new ItemModel("快友", true, RichLMPlatform.KuaiYou.getLabel()));
+        list.add(new ItemModel("聚推", true, RichLMPlatform.JuTui.getLabel()));
         return list;
     }
 
     private static void setConfig() {
-        List<AdBidPlatform> notSelect = new ArrayList<>();
+        List<RichLMPlatform> notSelect = new ArrayList<>();
         for (ItemModel itemModel : mItemList) {
             if (!itemModel.isSelected()) {
-                notSelect.add(AdBidPlatform.getByLabel(itemModel.getAdBidPlatform()));
+                notSelect.add(RichLMPlatform.getByLabel(itemModel.getAdBidPlatform()));
             }
         }
-        AdbidSdk.getInstance(AdbidSdkConfiguration.getApplication()).getSetting()
+        RichLMSdk.getInstance(RichLMSdkConfiguration.getApplication()).getSetting()
                 .setForbidShowPlatformList(notSelect);
     }
 
@@ -93,11 +93,11 @@ public class PlatformManager {
     }
 
     public static String getString() {
-        List<AdBidPlatform> notSelect = new ArrayList<>();
+        List<RichLMPlatform> notSelect = new ArrayList<>();
         StringBuilder select = new StringBuilder();
         for (ItemModel itemModel : mItemList) {
             if (!itemModel.isSelected()) {
-                notSelect.add(AdBidPlatform.getByLabel(itemModel.getAdBidPlatform()));
+                notSelect.add(RichLMPlatform.getByLabel(itemModel.getAdBidPlatform()));
             } else {
                 if (!TextUtils.isEmpty(select.toString())) {
                     select.append(",");
@@ -165,11 +165,11 @@ public class PlatformManager {
     }
 
     private static String getString(List<ItemModel> itemList) {
-        List<AdBidPlatform> notSelect = new ArrayList<>();
+        List<RichLMPlatform> notSelect = new ArrayList<>();
         StringBuilder select = new StringBuilder();
         for (ItemModel itemModel : itemList) {
             if (!itemModel.isSelected()) {
-                notSelect.add(AdBidPlatform.getByLabel(itemModel.getAdBidPlatform()));
+                notSelect.add(RichLMPlatform.getByLabel(itemModel.getAdBidPlatform()));
             } else {
                 if (!TextUtils.isEmpty(select.toString())) {
                     select.append(",");

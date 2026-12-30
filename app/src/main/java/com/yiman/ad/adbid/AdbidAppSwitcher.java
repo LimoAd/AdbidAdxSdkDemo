@@ -7,7 +7,7 @@ import android.os.Process;
 
 import androidx.annotation.NonNull;
 
-import com.adbid.sdk.AdbidSdkConfiguration;
+import com.hy.richmob.lm.sdk.RichLMSdkConfiguration;
 import com.yiman.ad.appswitch.AppSwitchDialog;
 import com.yiman.ad.log.ToastHub;
 
@@ -40,7 +40,7 @@ public final class AdbidAppSwitcher {
             AdConfig.saveSelectedAppKey(selectedAppId);
             onSwitched.onSwitched(selectedAppId);
 
-            if (AdbidSdkConfiguration.Instance.isInit()) {
+            if (RichLMSdkConfiguration.Instance.isInit()) {
                 ToastHub.show(activity, "已切换 " + selectedAppId + "，请手动重启");
                 restartApp();
             } else {

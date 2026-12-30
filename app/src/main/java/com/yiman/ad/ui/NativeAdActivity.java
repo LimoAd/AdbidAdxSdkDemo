@@ -18,15 +18,15 @@ import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.adbid.media.AdMaterialType;
-import com.adbid.media.AdbidAdInfo;
-import com.adbid.media.AdbidError;
-import com.adbid.media.nativeAd.AdbidAppDownLoadListener;
-import com.adbid.media.nativeAd.AdbidNativeAd;
-import com.adbid.media.nativeAd.AdbidNativeAdView;
-import com.adbid.media.nativeAd.AdbidNativeEventListener;
-import com.adbid.media.nativeAd.AdbidNativeVideoListener;
-import com.adbid.media.nativeExpress.AdbidNativeExpressAd;
+import com.hy.richmob.lm.media.AdMaterialType;
+import com.hy.richmob.lm.media.RichLMAdInfo;
+import com.hy.richmob.lm.media.RichLMError;
+import com.hy.richmob.lm.media.nativeAd.RichLMAppDownLoadListener;
+import com.hy.richmob.lm.media.nativeAd.RichLMNativeAd;
+import com.hy.richmob.lm.media.nativeAd.RichLMNativeAdView;
+import com.hy.richmob.lm.media.nativeAd.RichLMNativeEventListener;
+import com.hy.richmob.lm.media.nativeAd.RichLMNativeVideoListener;
+import com.hy.richmob.lm.media.nativeExpress.RichLMNativeExpressAd;
 import com.yiman.ad.DemoRequestUtils;
 import com.yiman.ad.adbid.AdConfig;
 import com.yiman.ad.BaseActivity;
@@ -57,10 +57,10 @@ public class NativeAdActivity extends BaseActivity implements View.OnClickListen
     private PlacementOption bottomPlacementOption;
     private NativeFeedLoad mFeedLoader;
     private boolean selfRender;
-    private AdbidNativeAd mNativeAd;
-    private AdbidNativeExpressAd mExpressAd;
+    private RichLMNativeAd mNativeAd;
+    private RichLMNativeExpressAd mExpressAd;
 
-    private AdbidNativeAdView mATNativeView;
+    private RichLMNativeAdView mATNativeView;
     private TextView mTVLoadAdBtn;
     private TextView mTVIsAdReadyBtn;
     private TextView mTVShowAdBtn;
@@ -139,16 +139,16 @@ public class NativeAdActivity extends BaseActivity implements View.OnClickListen
         releaseFeedLoader();
         mFeedLoader = NativeFeedLoadFactory.create(this, selfRender, currentPlacementId,
                 new NativeFeedLoad.Listener() {
-            @Override public void onSelfRenderLoaded(@NonNull AdbidNativeAd nativeAd) {
-                AdbidAdInfo adInfo = nativeAd.getAdbidAdInfo();
+            @Override public void onSelfRenderLoaded(@NonNull RichLMNativeAd nativeAd) {
+                RichLMAdInfo adInfo = nativeAd.getAdbidAdInfo();
                 String msg = "load success ecpm " + (adInfo == null ? "adinfo null" :
                         adInfo.getPrice());
                 showToast(msg);
                 logConsole.success("[" + currentPlacementForLog() + "] 信息流加载成功: " + msg);
             }
 
-            @Override public void onExpressLoaded(@NonNull AdbidNativeExpressAd ad) {
-                AdbidAdInfo adInfo = ad.getAdbidAdInfo();
+            @Override public void onExpressLoaded(@NonNull RichLMNativeExpressAd ad) {
+                RichLMAdInfo adInfo = ad.getAdbidAdInfo();
                 String msg = "load success ecpm " + (adInfo == null ? "adinfo null" :
                         adInfo.getPrice());
                 showToast(msg);
@@ -209,7 +209,7 @@ public class NativeAdActivity extends BaseActivity implements View.OnClickListen
             showExpressAd();
             return;
         }
-        AdbidNativeAd nativeAd = mFeedLoader.getNativeAd();
+        RichLMNativeAd nativeAd = mFeedLoader.getNativeAd();
         if (nativeAd != null) {
             logConsole.info("[" + currentPlacementForLog() + "] 开始展示自渲染信息流");
             if (mNativeAd != null) {
@@ -217,9 +217,9 @@ public class NativeAdActivity extends BaseActivity implements View.OnClickListen
             }
             mNativeAd = nativeAd;
             //设置事件监听
-            mNativeAd.setEventListener(new AdbidNativeEventListener() {
-                @Override public void onImpression(@NonNull AdbidNativeAdView view,
-                                                   @NonNull AdbidAdInfo adInfo) {
+            mNativeAd.setEventListener(new RichLMNativeEventListener() {
+                @Override public void onImpression(@NonNull RichLMNativeAdView view,
+                                                   @NonNull RichLMAdInfo adInfo) {
                     videoControl.setVisibility(
                             nativeAd.getAdMaterialType() == AdMaterialType.VIDEO ? View.VISIBLE :
                                     View.INVISIBLE);
@@ -227,13 +227,13 @@ public class NativeAdActivity extends BaseActivity implements View.OnClickListen
                     logConsole.success("[" + currentPlacementForLog() + "] 信息流曝光成功");
                 }
 
-                @Override public void onNativeAdClick(@NonNull AdbidNativeAdView view,
-                                                      @NonNull AdbidAdInfo adInfo) {
+                @Override public void onNativeAdClick(@NonNull RichLMNativeAdView view,
+                                                      @NonNull RichLMAdInfo adInfo) {
                     showToast("ad click");
                     logConsole.info("[" + currentPlacementForLog() + "] 信息流被点击");
                 }
 
-                @Override public void onAdClose(@Nullable AdbidNativeAdView view) {
+                @Override public void onAdClose(@Nullable RichLMNativeAdView view) {
                     showToast("ad close");
                     logConsole.warning("[" + currentPlacementForLog() + "] 信息流已关闭");
                 }
@@ -262,7 +262,7 @@ public class NativeAdActivity extends BaseActivity implements View.OnClickListen
     }
 
     private void showExpressAd() {
-        AdbidNativeExpressAd ad = mFeedLoader.getExpressAd();
+        RichLMNativeExpressAd ad = mFeedLoader.getExpressAd();
         if (ad == null) {
             logConsole.warning("[" + currentPlacementForLog() + "] 当前无可展示的模版信息流广告，请先加载");
             return;
@@ -271,27 +271,27 @@ public class NativeAdActivity extends BaseActivity implements View.OnClickListen
             mExpressAd.destroy();
         }
         mExpressAd = ad;
-        ad.setEventListener(new AdbidNativeEventListener() {
-            @Override public void onImpression(@NonNull AdbidNativeAdView view,
-                                               @NonNull AdbidAdInfo adInfo) {
+        ad.setEventListener(new RichLMNativeEventListener() {
+            @Override public void onImpression(@NonNull RichLMNativeAdView view,
+                                               @NonNull RichLMAdInfo adInfo) {
                 videoControl.setVisibility(View.INVISIBLE);
                 showToast("ad impress");
                 logConsole.success("[" + currentPlacementForLog() + "] 模版信息流曝光成功");
             }
 
-            @Override public void onNativeAdClick(@NonNull AdbidNativeAdView view,
-                                                  @NonNull AdbidAdInfo adInfo) {
+            @Override public void onNativeAdClick(@NonNull RichLMNativeAdView view,
+                                                  @NonNull RichLMAdInfo adInfo) {
                 showToast("ad click");
                 logConsole.info("[" + currentPlacementForLog() + "] 模版信息流被点击");
             }
 
-            @Override public void onAdClose(@Nullable AdbidNativeAdView view) {
+            @Override public void onAdClose(@Nullable RichLMNativeAdView view) {
                 showToast("ad close");
                 logConsole.warning("[" + currentPlacementForLog() + "] 模版信息流已关闭");
                 resetPreviewState();
             }
         });
-        ad.setVideoListener(new AdbidNativeVideoListener() {
+        ad.setVideoListener(new RichLMNativeVideoListener() {
             @Override public void onVideoStart() {
                 logText("video status: start");
             }
@@ -308,7 +308,7 @@ public class NativeAdActivity extends BaseActivity implements View.OnClickListen
                 logText("video status: end");
             }
 
-            @Override public void onVideoError(AdbidError error) {
+            @Override public void onVideoError(RichLMError error) {
                 logText("video status: error " + error.getMessage());
             }
 
@@ -326,7 +326,7 @@ public class NativeAdActivity extends BaseActivity implements View.OnClickListen
         logConsole.success("[" + currentPlacementForLog() + "] 模版广告视图已绑定到预览区");
     }
 
-    /** 模版信息流预览容器：AdbidNativeAdView 铺满预览区，不再复用以自渲染布局。 */
+    /** 模版信息流预览容器：RichLMNativeAdView 铺满预览区，不再复用以自渲染布局。 */
     private void recreateExpressAdView() {
         if (!(mPanel instanceof ViewGroup)) {
             return;
@@ -338,7 +338,7 @@ public class NativeAdActivity extends BaseActivity implements View.OnClickListen
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        AdbidNativeAdView nativeAdView = new AdbidNativeAdView(this);
+        RichLMNativeAdView nativeAdView = new RichLMNativeAdView(this);
         nativeAdView.setId(R.id.native_ad_view);
         nativeAdView.setLayoutParams(new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
@@ -465,7 +465,7 @@ public class NativeAdActivity extends BaseActivity implements View.OnClickListen
         }
         ViewGroup panelGroup = (ViewGroup) mPanel;
         panelGroup.removeAllViews();
-        AdbidNativeAdView nativeAdView = new AdbidNativeAdView(this);
+        RichLMNativeAdView nativeAdView = new RichLMNativeAdView(this);
         nativeAdView.setId(R.id.native_ad_view);
         nativeAdView.setLayoutParams(new ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -478,7 +478,7 @@ public class NativeAdActivity extends BaseActivity implements View.OnClickListen
 
     private boolean isMute = true;
 
-    private void initAdNativeListener(AdbidNativeAd mNativeAd) {
+    private void initAdNativeListener(RichLMNativeAd mNativeAd) {
         videoStart.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View view) {
                 logConsole.info("点击视频播放");
@@ -492,7 +492,7 @@ public class NativeAdActivity extends BaseActivity implements View.OnClickListen
             }
         });
 
-        /*mNativeAd.setCustomDownloadConfirmListener(new AdbidCustomDownloadConfirmListener() {
+        /*mNativeAd.setCustomDownloadConfirmListener(new RichLMCustomDownloadConfirmListener() {
             @Override public void onDownloadConfirm(Context context, Bundle bundle,
                                                     AdbidDownloadConfirmCallback callback) {
                 new AlertDialog.Builder(context)
@@ -527,7 +527,7 @@ public class NativeAdActivity extends BaseActivity implements View.OnClickListen
                 logConsole.info("视频静音切换: " + (isMute ? "静音" : "有声"));
             }
         });
-        mNativeAd.setVideoListener(new AdbidNativeVideoListener() {
+        mNativeAd.setVideoListener(new RichLMNativeVideoListener() {
             @Override public void onVideoStart() {
                 logText("video status: start");
             }
@@ -544,7 +544,7 @@ public class NativeAdActivity extends BaseActivity implements View.OnClickListen
                 logText("video status: end");
             }
 
-            @Override public void onVideoError(AdbidError var1) {
+            @Override public void onVideoError(RichLMError var1) {
                 logText("video status: error " + var1.getMessage());
             }
 
@@ -556,7 +556,7 @@ public class NativeAdActivity extends BaseActivity implements View.OnClickListen
                 progressText("video progress：" + progress + "%");
             }
         });
-        mNativeAd.setDownLoadListener(new AdbidAppDownLoadListener() {
+        mNativeAd.setDownLoadListener(new RichLMAppDownLoadListener() {
             @Override public void onDownloadPaused(int progress) {
                 logText("download status: pause");
             }
@@ -577,7 +577,7 @@ public class NativeAdActivity extends BaseActivity implements View.OnClickListen
                 logText("download status: resume");
             }
 
-            @Override public void onDownloadFailed(AdbidError error) {
+            @Override public void onDownloadFailed(RichLMError error) {
                 logText("download status: fail");
             }
 

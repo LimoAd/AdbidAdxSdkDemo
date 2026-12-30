@@ -13,23 +13,23 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.yiman.ad.utils.StringUtils;
-import com.adbid.media.AdBidLossInfo;
-import com.adbid.media.AdBidPlatform;
-import com.adbid.media.AdbidAdInfo;
-import com.adbid.media.AdbidBannerListener;
-import com.adbid.media.AdbidError;
-import com.adbid.media.AdbidListener;
-import com.adbid.media.AdbidRewardListener;
-import com.adbid.media.ad.AdbidAppOpen;
-import com.adbid.media.ad.AdbidBannerView;
-import com.adbid.media.ad.AdbidInterstitial;
-import com.adbid.media.ad.AdbidRewarded;
-import com.adbid.sdk.AdbidCustomController;
-import com.adbid.sdk.AdbidInitConfig;
-import com.adbid.sdk.AdbidLocation;
-import com.adbid.sdk.AdbidSdk;
-import com.adbid.sdk.AdbidSdkInitListener;
-import com.adbid.utils.ViewUtils;
+import com.hy.richmob.lm.media.RichLMLossInfo;
+import com.hy.richmob.lm.media.RichLMPlatform;
+import com.hy.richmob.lm.media.RichLMAdInfo;
+import com.hy.richmob.lm.media.RichLMBannerListener;
+import com.hy.richmob.lm.media.RichLMError;
+import com.hy.richmob.lm.media.RichLMListener;
+import com.hy.richmob.lm.media.RichLMRewardListener;
+import com.hy.richmob.lm.media.ad.RichLMAppOpen;
+import com.hy.richmob.lm.media.ad.RichLMBannerView;
+import com.hy.richmob.lm.media.ad.RichLMInterstitial;
+import com.hy.richmob.lm.media.ad.RichLMRewarded;
+import com.hy.richmob.lm.sdk.RichLMCustomController;
+import com.hy.richmob.lm.sdk.RichLMInitConfig;
+import com.hy.richmob.lm.sdk.RichLMLocation;
+import com.hy.richmob.lm.sdk.RichLMSdk;
+import com.hy.richmob.lm.sdk.RichLMSdkInitListener;
+import com.hy.richmob.lm.utils.ViewUtils;
 import com.yiman.ad.DemoRequestUtils;
 import com.yiman.ad.IAdLoad;
 import com.yiman.ad.MyApplication;
@@ -53,11 +53,11 @@ public class AdbidAdLoad extends IAdLoad {
     private static volatile AdbidAdLoad sInstance;
 
     @Nullable
-    AdbidAppOpen appOpenAd;
+    RichLMAppOpen appOpenAd;
     @Nullable
-    AdbidRewarded rewardedAd;
+    RichLMRewarded rewardedAd;
     @Nullable
-    AdbidInterstitial interstitialAd;
+    RichLMInterstitial interstitialAd;
     private int size = 0;
     private SoftReference<ViewGroup> adContainer;
     private String token;
@@ -99,9 +99,9 @@ public class AdbidAdLoad extends IAdLoad {
     @Override
     public void init() {
         // Reserved for manual initialization logic.
-        AdbidSdk.getInstance(MyApplication.myApplication).setDebugMode(true);
+        RichLMSdk.getInstance(MyApplication.myApplication).setDebugMode(true);
         //广告sdk初始化
-        AdbidInitConfig config = AdbidInitConfig.builder(AdConfig.getSelectedAppId())
+        RichLMInitConfig config = RichLMInitConfig.builder(AdConfig.getSelectedAppId())
                 //设置App渠道
                 .setAppChannel("xiaomi")
                 //设置App版本
@@ -109,7 +109,7 @@ public class AdbidAdLoad extends IAdLoad {
                 //设置用户ID
                 .setUserId("xxxxxx")
                 //设置隐私权限
-                .addCustomController(new AdbidCustomController() {
+                .addCustomController(new RichLMCustomController() {
                     //是否允许SDK主动使用手机硬件参数（如IMEI）
                     @Override
                     public boolean isCanUsePhoneState() {
@@ -137,14 +137,14 @@ public class AdbidAdLoad extends IAdLoad {
                     //是否允许SDK主动获取OAID
                     @Override
                     public boolean isCanUseOaid() {
-                        return true;
+                        return false;
                     }
 
                     //开发者可传入OAID（当isCanUseOaid=false时生效）
                     @Nullable
                     @Override
                     public String getDevOaid() {
-                        return "";
+                        return "f89b6f636f4ed58f";
                     }
 
                     //是否允许SDK获取应用安装列表
@@ -221,7 +221,7 @@ public class AdbidAdLoad extends IAdLoad {
                     //开发者可传入定位信息
                     @Nullable
                     @Override
-                    public AdbidLocation getLocation() {
+                    public RichLMLocation getLocation() {
                         return null;
                     }
 
@@ -238,9 +238,9 @@ public class AdbidAdLoad extends IAdLoad {
                         return "";
                     }
                 }).build();
-        AdbidSdk.getInstance(MyApplication.myApplication).initialize(config, new AdbidSdkInitListener() {
+        RichLMSdk.getInstance(MyApplication.myApplication).initialize(config, new RichLMSdkInitListener() {
             @Override
-            public void onSdkInitCallback(boolean isSuccess, AdbidError adbidError) {
+            public void onSdkInitCallback(boolean isSuccess, RichLMError adbidError) {
                 if (isSuccess) {
                     logSuccess("初始化成功");
                     toast("初始化成功");
@@ -265,40 +265,40 @@ public class AdbidAdLoad extends IAdLoad {
         checkS2SBiddingToken(AdConfig.getAdConfig().getSplashUnitId(), new Runnable() {
             @Override
             public void run() {
-                AdbidListener appOpenAdListener = new AdbidListener() {
+                RichLMListener appOpenAdListener = new RichLMListener() {
                     @Override
-                    public void onAdLoad(@NonNull AdbidAdInfo adInfo) {
+                    public void onAdLoad(@NonNull RichLMAdInfo adInfo) {
                         logSuccess("开屏广告加载成功，eCPM " + adInfo.getPrice());
                         toast("开屏广告加载成功");
                         if (appOpenAd != null) {
                             if (size % 2 > 0) appOpenAd.winNotice(1000);
                             else appOpenAd.lossNotice(
-                                    new AdBidLossInfo(AdBidPlatform.GDT, 5000, "this is test " + "ad"));
+                                    new RichLMLossInfo(RichLMPlatform.GDT, 5000, "this is test " + "ad"));
                             size++;
                         }
                     }
 
                     @Override
-                    public void onAdLoadFail(@Nullable String adUnitId, @NonNull AdbidError error) {
+                    public void onAdLoadFail(@Nullable String adUnitId, @NonNull RichLMError error) {
                         logError("开屏广告加载失败: " + error.getMessage());
                         toast("开屏广告加载失败");
                     }
 
                     @Override
-                    public void onAdDisplayed(@NonNull AdbidAdInfo adInfo) {
+                    public void onAdDisplayed(@NonNull RichLMAdInfo adInfo) {
                         logSuccess("开屏广告展示成功");
                         toast("开屏广告展示成功");
                     }
 
                     @Override
-                    public void onAdDisplayedFailed(@NonNull AdbidAdInfo adInfo,
-                                                    @NonNull AdbidError error) {
+                    public void onAdDisplayedFailed(@NonNull RichLMAdInfo adInfo,
+                                                    @NonNull RichLMError error) {
                         logError("开屏广告展示失败: " + error.getMessage());
                         toast("开屏广告展示失败");
                     }
 
                     @Override
-                    public void onAdHidden(@NonNull AdbidAdInfo adInfo) {
+                    public void onAdHidden(@NonNull RichLMAdInfo adInfo) {
                         if (adContainer.get() != null) adContainer.get().removeAllViews();
                         logInfo("开屏广告关闭");
                         toast("开屏广告关闭");
@@ -308,7 +308,7 @@ public class AdbidAdLoad extends IAdLoad {
                     }
 
                     @Override
-                    public void onAdClicked(@NonNull AdbidAdInfo adInfo) {
+                    public void onAdClicked(@NonNull RichLMAdInfo adInfo) {
                         logInfo("开屏广告被点击");
                         toast("开屏广告被点击");
                     }
@@ -317,9 +317,9 @@ public class AdbidAdLoad extends IAdLoad {
                     appOpenAd.destroy();
                 }
                 if (StringUtils.isEmpty(token)) {
-                    appOpenAd = new AdbidAppOpen(AdConfig.getAdConfig().getSplashUnitId());
+                    appOpenAd = new RichLMAppOpen(AdConfig.getAdConfig().getSplashUnitId());
                 } else {
-                    appOpenAd = new AdbidAppOpen(AdConfig.getAdConfig().getSplashUnitId(), token);
+                    appOpenAd = new RichLMAppOpen(AdConfig.getAdConfig().getSplashUnitId(), token);
                 }
                 appOpenAd.setAdListener(appOpenAdListener);
                 appOpenAd.loadAd();
@@ -347,46 +347,46 @@ public class AdbidAdLoad extends IAdLoad {
     @Override
     public void loadInterstitial() {
         checkS2SBiddingToken(AdConfig.getAdConfig().getInterUnitId(), () -> {
-            AdbidListener interListener = new AdbidListener() {
+            RichLMListener interListener = new RichLMListener() {
                 @Override
-                public void onAdLoad(@NonNull AdbidAdInfo adInfo) {
+                public void onAdLoad(@NonNull RichLMAdInfo adInfo) {
                     logSuccess("插屏广告加载成功，eCPM " + adInfo.getPrice());
                     toast("插屏广告加载成功");
                     if (interstitialAd != null) {
                         if (size % 2 > 0) interstitialAd.winNotice(1000);
                         else interstitialAd.lossNotice(
-                                new AdBidLossInfo(AdBidPlatform.GDT, 5000, "this is test " + "ad"));
+                                new RichLMLossInfo(RichLMPlatform.GDT, 5000, "this is test " + "ad"));
                         size++;
                     }
                 }
 
                 @Override
-                public void onAdLoadFail(@Nullable String adUnitId, @NonNull AdbidError error) {
+                public void onAdLoadFail(@Nullable String adUnitId, @NonNull RichLMError error) {
                     logError("插屏广告加载失败: " + error.getMessage());
                     toast("插屏广告加载失败");
                 }
 
                 @Override
-                public void onAdDisplayed(@NonNull AdbidAdInfo adInfo) {
+                public void onAdDisplayed(@NonNull RichLMAdInfo adInfo) {
                     logSuccess("插屏广告展示成功");
                     toast("插屏广告展示成功");
                 }
 
                 @Override
-                public void onAdDisplayedFailed(@NonNull AdbidAdInfo adInfo,
-                                                @NonNull AdbidError error) {
+                public void onAdDisplayedFailed(@NonNull RichLMAdInfo adInfo,
+                                                @NonNull RichLMError error) {
                     logError("插屏广告展示失败: " + error.getMessage());
                     toast("插屏广告展示失败");
                 }
 
                 @Override
-                public void onAdHidden(@NonNull AdbidAdInfo adInfo) {
+                public void onAdHidden(@NonNull RichLMAdInfo adInfo) {
                     logInfo("插屏广告关闭");
                     toast("插屏广告关闭");
                 }
 
                 @Override
-                public void onAdClicked(@NonNull AdbidAdInfo adInfo) {
+                public void onAdClicked(@NonNull RichLMAdInfo adInfo) {
                     logInfo("插屏广告被点击");
                     toast("插屏广告被点击");
                 }
@@ -394,7 +394,7 @@ public class AdbidAdLoad extends IAdLoad {
             if (interstitialAd != null) {
                 interstitialAd.destroy();
             }
-            interstitialAd = new AdbidInterstitial(AdConfig.getAdConfig().getInterUnitId(), token);
+            interstitialAd = new RichLMInterstitial(AdConfig.getAdConfig().getInterUnitId(), token);
             interstitialAd.setAdListener(interListener);
             interstitialAd.loadAd();
         });
@@ -420,16 +420,16 @@ public class AdbidAdLoad extends IAdLoad {
     public void loadReward(boolean autoShow) {
         autoShowReward = autoShow;
         checkS2SBiddingToken(AdConfig.getAdConfig().getRewardUnitId(), () -> {
-            AdbidRewardListener adbidRewardListener = new AdbidRewardListener() {
+            RichLMRewardListener adbidRewardListener = new RichLMRewardListener() {
                 @Override
-                public void onUserReward(@NonNull AdbidAdInfo adInfo) {
+                public void onUserReward(@NonNull RichLMAdInfo adInfo) {
                     logSuccess("激励广告发放奖励");
                     toast("激励广告发放奖励");
 
                 }
 
                 @Override
-                public void onAdLoad(@NonNull AdbidAdInfo adInfo) {
+                public void onAdLoad(@NonNull RichLMAdInfo adInfo) {
                     logSuccess("激励广告加载成功，eCPM " + adInfo.getPrice());
                     toast("激励广告加载成功");
                     if (rewardedAd != null) {
@@ -439,7 +439,7 @@ public class AdbidAdLoad extends IAdLoad {
                         } else {
                             if (size % 2 > 0) rewardedAd.winNotice(1000);
                             else rewardedAd.lossNotice(
-                                    new AdBidLossInfo(AdBidPlatform.GDT, 5000,
+                                    new RichLMLossInfo(RichLMPlatform.GDT, 5000,
                                             "this is test " + "ad"));
                             size++;
                         }
@@ -447,37 +447,37 @@ public class AdbidAdLoad extends IAdLoad {
                 }
 
                 @Override
-                public void onAdLoadFail(@Nullable String adUnitId, @NonNull AdbidError error) {
+                public void onAdLoadFail(@Nullable String adUnitId, @NonNull RichLMError error) {
                     logError("激励广告加载失败: " + error.getMessage());
                     toast("激励广告加载失败");
                 }
 
                 @Override
-                public void onAdDisplayed(@NonNull AdbidAdInfo adInfo) {
+                public void onAdDisplayed(@NonNull RichLMAdInfo adInfo) {
                     logSuccess("激励广告展示成功");
                     toast("激励广告展示成功");
                 }
 
                 @Override
-                public void onAdDisplayedFailed(@NonNull AdbidAdInfo adInfo,
-                                                @NonNull AdbidError error) {
+                public void onAdDisplayedFailed(@NonNull RichLMAdInfo adInfo,
+                                                @NonNull RichLMError error) {
                     logError("激励广告展示失败: " + error.getMessage());
                     toast("激励广告展示失败");
                 }
 
                 @Override
-                public void onAdHidden(@NonNull AdbidAdInfo adInfo) {
+                public void onAdHidden(@NonNull RichLMAdInfo adInfo) {
                     logInfo("激励广告关闭");
                     toast("激励广告关闭");
                 }
 
                 @Override
-                public void onAdClicked(@NonNull AdbidAdInfo adInfo) {
+                public void onAdClicked(@NonNull RichLMAdInfo adInfo) {
                     logInfo("激励广告被点击");
                     toast("激励广告被点击");
                 }
             };
-            rewardedAd = new AdbidRewarded(AdConfig.getAdConfig().getRewardUnitId(), token);
+            rewardedAd = new RichLMRewarded(AdConfig.getAdConfig().getRewardUnitId(), token);
             rewardedAd.setAdListener(adbidRewardListener);
             Map<String, Object> extra = new HashMap<>();
             extra.put("customId", "user_custom_id_12345");  // 用户自定义ID
@@ -502,7 +502,7 @@ public class AdbidAdLoad extends IAdLoad {
     @Override
     public void showBanner(@NonNull ViewGroup viewGroup) {
         checkS2SBiddingToken(AdConfig.getAdConfig().getBannerUnitId(), () -> {
-            AdbidBannerView bannerView = new AdbidBannerView(context);
+            RichLMBannerView bannerView = new RichLMBannerView(context);
             bannerView.setUnitId(AdConfig.getAdConfig().getBannerUnitId());
             int width = context.getResources().getDisplayMetrics().widthPixels;//定一个宽度值，比如屏幕宽度
             int height = (int) (width / (320 / 50f));//按照比例转换高度的值
@@ -516,40 +516,40 @@ public class AdbidAdLoad extends IAdLoad {
                 bannerView.setLayoutParams(
                         new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, height));
             }
-            bannerView.setBannerAdListener(new AdbidBannerListener() {
+            bannerView.setBannerAdListener(new RichLMBannerListener() {
                 @Override
-                public void onBannerLoad(@NonNull AdbidAdInfo adInfo) {
+                public void onBannerLoad(@NonNull RichLMAdInfo adInfo) {
                     logSuccess("横幅广告加载成功");
                     toast("横幅广告加载成功");
                     viewGroup.removeAllViews();
                     viewGroup.addView(bannerView);
                     if (size % 2 > 0) bannerView.winNotice(1000);
                     else bannerView.lossNotice(
-                            new AdBidLossInfo(AdBidPlatform.GDT, 5000, "this is " + "test " + "ad"));
+                            new RichLMLossInfo(RichLMPlatform.GDT, 5000, "this is " + "test " + "ad"));
                     size++;
                 }
 
                 @Override
-                public void onBannerFail(@Nullable String adUnitId, @NonNull AdbidError error) {
+                public void onBannerFail(@Nullable String adUnitId, @NonNull RichLMError error) {
                     logError("横幅广告加载失败: " + error.getMessage());
                     toast("横幅广告加载失败");
                 }
 
                 @Override
-                public void onBannerShow(@NonNull AdbidAdInfo adInfo) {
+                public void onBannerShow(@NonNull RichLMAdInfo adInfo) {
                     logSuccess("横幅广告展示成功，eCPM " + adInfo.getPrice());
                     toast("横幅广告展示成功");
                 }
 
                 @Override
-                public void onBannerClose(@NonNull AdbidAdInfo adInfo) {
+                public void onBannerClose(@NonNull RichLMAdInfo adInfo) {
                     ViewUtils.removeFromParent(bannerView);
                     logInfo("横幅广告关闭");
                     toast("横幅广告关闭");
                 }
 
                 @Override
-                public void onBannerClicked(@NonNull AdbidAdInfo adInfo) {
+                public void onBannerClicked(@NonNull RichLMAdInfo adInfo) {
                     logInfo("横幅广告被点击");
                     toast("横幅广告被点击");
                 }

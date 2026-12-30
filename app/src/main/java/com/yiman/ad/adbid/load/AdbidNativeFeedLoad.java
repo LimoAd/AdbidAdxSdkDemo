@@ -6,13 +6,13 @@ import android.text.TextUtils;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.adbid.media.AdbidError;
-import com.adbid.media.ad.AdbidNativeExpressLoader;
-import com.adbid.media.ad.AdbidNativeLoader;
-import com.adbid.media.nativeAd.AdbidNativeAd;
-import com.adbid.media.nativeExpress.AdbidNativeExpressAd;
-import com.adbid.media.nativeExpress.AdbidNativeExpressListener;
-import com.adbid.media.nativeOverseas.NativeAdbidLoadListener;
+import com.hy.richmob.lm.media.RichLMError;
+import com.hy.richmob.lm.media.ad.RichLMNativeExpressLoader;
+import com.hy.richmob.lm.media.ad.RichLMNativeLoader;
+import com.hy.richmob.lm.media.nativeAd.RichLMNativeAd;
+import com.hy.richmob.lm.media.nativeExpress.RichLMNativeExpressAd;
+import com.hy.richmob.lm.media.nativeExpress.RichLMNativeExpressListener;
+import com.hy.richmob.lm.media.nativeOverseas.RichLMNativeLoadListener;
 import com.yiman.ad.DemoRequestUtils;
 import com.yiman.ad.adbid.AdConfig;
 import com.yiman.ad.load.NativeFeedLoad;
@@ -21,8 +21,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 非 ADX（AdbidSdk 聚合）信息流实现：自渲染走 {@link AdbidNativeLoader}，
- * 模版走 {@link AdbidNativeExpressLoader}，与 ADX 链路完全隔离。
+ * 非 ADX（RichLMSdk 聚合）信息流实现：自渲染走 {@link RichLMNativeLoader}，
+ * 模版走 {@link RichLMNativeExpressLoader}，与 ADX 链路完全隔离。
  */
 public final class AdbidNativeFeedLoad implements NativeFeedLoad {
 
@@ -35,17 +35,17 @@ public final class AdbidNativeFeedLoad implements NativeFeedLoad {
     private final String expressUnitId;
 
     /** 支持多次自渲染请求（Draw / 列表场景），加载完成后自动移除 */
-    private final List<AdbidNativeLoader> activeLoaders = new ArrayList<>();
+    private final List<RichLMNativeLoader> activeLoaders = new ArrayList<>();
     /**
      * 模版信息流每次请求使用独立 loader。已加载成功的 loader 持有广告的加载对象，
      * 不能再被下一次请求销毁，否则已展示在列表中的模版广告会变成空白只剩关闭按钮。
      */
-    private final List<AdbidNativeExpressLoader> expressLoaders = new ArrayList<>();
+    private final List<RichLMNativeExpressLoader> expressLoaders = new ArrayList<>();
 
     @Nullable
-    private AdbidNativeAd nativeAd;
+    private RichLMNativeAd nativeAd;
     @Nullable
-    private AdbidNativeExpressAd expressAd;
+    private RichLMNativeExpressAd expressAd;
 
     public AdbidNativeFeedLoad(@NonNull Activity activity, boolean selfRender,
                                @Nullable String selfRenderUnitId,
@@ -97,7 +97,7 @@ public final class AdbidNativeFeedLoad implements NativeFeedLoad {
         }
         loadSelfRender(new SelfRenderCallback() {
             @Override
-            public void onLoaded(@NonNull AdbidNativeAd ad) {
+            public void onLoaded(@NonNull RichLMNativeAd ad) {
                 nativeAd = ad;
                 listener.onSelfRenderLoaded(ad);
             }
@@ -115,17 +115,17 @@ public final class AdbidNativeFeedLoad implements NativeFeedLoad {
             callback.onFailed(getMissingSlotTip());
             return;
         }
-        final AdbidNativeLoader[] ref = new AdbidNativeLoader[1];
-        AdbidNativeLoader loader = new AdbidNativeLoader(activity, selfRenderUnitId,
-                new NativeAdbidLoadListener() {
+        final RichLMNativeLoader[] ref = new RichLMNativeLoader[1];
+        RichLMNativeLoader loader = new RichLMNativeLoader(activity, selfRenderUnitId,
+                new RichLMNativeLoadListener() {
                     @Override
-                    public void onNativeAdLoaded(@NonNull AdbidNativeAd ad) {
+                    public void onNativeAdLoaded(@NonNull RichLMNativeAd ad) {
                         activeLoaders.remove(ref[0]);
                         callback.onLoaded(ad);
                     }
 
                     @Override
-                    public void onNativeAdLoadFail(@NonNull AdbidError adError) {
+                    public void onNativeAdLoadFail(@NonNull RichLMError adError) {
                         activeLoaders.remove(ref[0]);
                         callback.onFailed(adError.getMessage());
                     }
@@ -141,17 +141,17 @@ public final class AdbidNativeFeedLoad implements NativeFeedLoad {
     }
 
     private void loadExpress(@NonNull String adUnitId) {
-        final AdbidNativeExpressLoader loader = new AdbidNativeExpressLoader(activity, adUnitId, null);
-        loader.setAdListener(new AdbidNativeExpressListener() {
+        final RichLMNativeExpressLoader loader = new RichLMNativeExpressLoader(activity, adUnitId, null);
+        loader.setAdListener(new RichLMNativeExpressListener() {
             @Override
-            public void onNativeExpressAdLoaded(@NonNull AdbidNativeExpressAd ad) {
+            public void onNativeExpressAdLoaded(@NonNull RichLMNativeExpressAd ad) {
                 // 保留 loader，页面销毁时再统一释放；已展示广告的渲染 View 依赖它存活
                 expressAd = ad;
                 listener.onExpressLoaded(ad);
             }
 
             @Override
-            public void onNativeExpressAdLoadFail(@NonNull AdbidError adError) {
+            public void onNativeExpressAdLoadFail(@NonNull RichLMError adError) {
                 expressLoaders.remove(loader);
                 listener.onFailed(adError.getMessage());
             }
@@ -175,25 +175,25 @@ public final class AdbidNativeFeedLoad implements NativeFeedLoad {
 
     @Nullable
     @Override
-    public AdbidNativeAd getNativeAd() {
+    public RichLMNativeAd getNativeAd() {
         return nativeAd;
     }
 
     @Nullable
     @Override
-    public AdbidNativeExpressAd getExpressAd() {
+    public RichLMNativeExpressAd getExpressAd() {
         return expressAd;
     }
 
     @Override
     public void destroy() {
         nativeAd = null;
-        for (AdbidNativeLoader loader : activeLoaders) {
+        for (RichLMNativeLoader loader : activeLoaders) {
             loader.setAdListener(null);
         }
         activeLoaders.clear();
         expressAd = null;
-        for (AdbidNativeExpressLoader loader : expressLoaders) {
+        for (RichLMNativeExpressLoader loader : expressLoaders) {
             loader.destroy();
         }
         expressLoaders.clear();

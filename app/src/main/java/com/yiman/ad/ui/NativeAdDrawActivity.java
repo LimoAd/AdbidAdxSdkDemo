@@ -10,7 +10,7 @@ import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.viewpager2.widget.ViewPager2;
 
-import com.adbid.media.nativeAd.AdbidNativeAd;
+import com.hy.richmob.lm.media.nativeAd.RichLMNativeAd;
 import com.yiman.ad.BaseActivity;
 import com.yiman.ad.adbid.R;
 import com.yiman.ad.adbid.bean.TestShopBean;
@@ -81,10 +81,10 @@ public class NativeAdDrawActivity extends BaseActivity implements NativeDrawPage
         // Draw 仅支持自渲染
         feedLoader = NativeFeedLoadFactory.create(this, true, null,
                 new NativeFeedLoad.Listener() {
-                    @Override public void onSelfRenderLoaded(@NonNull AdbidNativeAd ad) { }
+                    @Override public void onSelfRenderLoaded(@NonNull RichLMNativeAd ad) { }
 
                     @Override public void onExpressLoaded(
-                            @NonNull com.adbid.media.nativeExpress.AdbidNativeExpressAd ad) { }
+                            @NonNull com.hy.richmob.lm.media.nativeExpress.RichLMNativeExpressAd ad) { }
 
                     @Override public void onFailed(@NonNull String message) {
                         printMsg(message);
@@ -178,7 +178,7 @@ public class NativeAdDrawActivity extends BaseActivity implements NativeDrawPage
         }
         feedLoader.loadSelfRender(new NativeFeedLoad.SelfRenderCallback() {
             @Override
-            public void onLoaded(@NonNull AdbidNativeAd nativeAd) {
+            public void onLoaded(@NonNull RichLMNativeAd nativeAd) {
                 pendingAdSlots.remove(slotIndex);
                 pendingAdRequestCount = Math.max(0, pendingAdRequestCount - 1);
                 if (slotIndex < drawList.size()

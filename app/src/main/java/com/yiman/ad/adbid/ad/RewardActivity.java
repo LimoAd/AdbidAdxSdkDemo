@@ -6,17 +6,17 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.adbid.media.AdbidAdInfo;
-import com.adbid.media.AdbidError;
-import com.adbid.media.AdbidRewardListener;
-import com.adbid.media.ad.AdbidRewarded;
+import com.hy.richmob.lm.media.RichLMAdInfo;
+import com.hy.richmob.lm.media.RichLMError;
+import com.hy.richmob.lm.media.RichLMRewardListener;
+import com.hy.richmob.lm.media.ad.RichLMRewarded;
 import com.yiman.ad.adbid.AdConfig;
 import com.yiman.ad.BaseActivity;
 import com.yiman.ad.adbid.R;
 import com.yiman.ad.adbid.view.TitleBar;
 
 public class RewardActivity extends BaseActivity {
-    @Nullable AdbidRewarded rewardedAd;
+    @Nullable RichLMRewarded rewardedAd;
 
     @Override protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -26,13 +26,13 @@ public class RewardActivity extends BaseActivity {
         titleBar.setListener(view -> finish());
 
         //创建激励广告
-        rewardedAd = new AdbidRewarded(AdConfig.getAdConfig().getRewardUnitId());
-        rewardedAd.setAdListener(new AdbidRewardListener() {
-            @Override public void onUserReward(@NonNull AdbidAdInfo adInfo) {
+        rewardedAd = new RichLMRewarded(AdConfig.getAdConfig().getRewardUnitId());
+        rewardedAd.setAdListener(new RichLMRewardListener() {
+            @Override public void onUserReward(@NonNull RichLMAdInfo adInfo) {
                 log( "激励视频领取奖励");
             }
 
-            @Override public void onAdLoad(@NonNull AdbidAdInfo adInfo) {
+            @Override public void onAdLoad(@NonNull RichLMAdInfo adInfo) {
                 //获取广告价格，单位分
                 double price = adInfo.getPrice();
                 log( "激励视频广告加载完成, ecpm: "+price);
@@ -43,24 +43,24 @@ public class RewardActivity extends BaseActivity {
             }
 
             @Override
-            public void onAdLoadFail(@Nullable String adUnitId, @NonNull AdbidError error) {
+            public void onAdLoadFail(@Nullable String adUnitId, @NonNull RichLMError error) {
                 log( "激励视频广告加载失败：" + error.getMessage());
             }
 
-            @Override public void onAdDisplayed(@NonNull AdbidAdInfo adInfo) {
+            @Override public void onAdDisplayed(@NonNull RichLMAdInfo adInfo) {
                 log( "激励视频广告展示成功");
             }
 
             @Override
-            public void onAdDisplayedFailed(@Nullable AdbidAdInfo adInfo,@NonNull AdbidError error) {
+            public void onAdDisplayedFailed(@Nullable RichLMAdInfo adInfo,@NonNull RichLMError error) {
                 log( "激励视频广告展示失败: " + error.getMessage());
             }
 
-            @Override public void onAdHidden(@NonNull AdbidAdInfo adInfo) {
+            @Override public void onAdHidden(@NonNull RichLMAdInfo adInfo) {
                 log( "激励视频广告关闭");
             }
 
-            @Override public void onAdClicked(@NonNull AdbidAdInfo adInfo) {
+            @Override public void onAdClicked(@NonNull RichLMAdInfo adInfo) {
                 log( "激励视频广告触发点击");
             }
         });

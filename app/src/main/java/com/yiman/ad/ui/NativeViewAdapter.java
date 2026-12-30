@@ -17,15 +17,15 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.adbid.media.AdMaterialType;
-import com.adbid.media.AdbidAdInfo;
-import com.adbid.media.AdbidError;
-import com.adbid.media.nativeAd.AdbidNativeAd;
-import com.adbid.media.nativeAd.AdbidNativeAdView;
-import com.adbid.media.nativeAd.AdbidNativeEventListener;
-import com.adbid.media.nativeAd.AdbidNativeVideoListener;
-import com.adbid.media.nativeExpress.AdbidNativeExpressAd;
-import com.adbid.utils.ViewUtils;
+import com.hy.richmob.lm.media.AdMaterialType;
+import com.hy.richmob.lm.media.RichLMAdInfo;
+import com.hy.richmob.lm.media.RichLMError;
+import com.hy.richmob.lm.media.nativeAd.RichLMNativeAd;
+import com.hy.richmob.lm.media.nativeAd.RichLMNativeAdView;
+import com.hy.richmob.lm.media.nativeAd.RichLMNativeEventListener;
+import com.hy.richmob.lm.media.nativeAd.RichLMNativeVideoListener;
+import com.hy.richmob.lm.media.nativeExpress.RichLMNativeExpressAd;
+import com.hy.richmob.lm.utils.ViewUtils;
 import com.bumptech.glide.Glide;
 import com.yiman.ad.adbid.R;
 import com.yiman.ad.adbid.bean.TestShopBean;
@@ -69,7 +69,7 @@ public class NativeViewAdapter extends RecyclerView.Adapter {
         if (holder instanceof NativeExpressAdHolder) {
             bindExpress((NativeExpressAdHolder) holder, position);
         } else if (holder instanceof NativeAdHolder) {
-            AdbidNativeAd nativeAd = getItem(position).nativeAd;
+            RichLMNativeAd nativeAd = getItem(position).nativeAd;
             NativeAdHolder nativeHolder = (NativeAdHolder) holder;
             String imageUrl;
             View mediaView = nativeAd.getMediaView();
@@ -82,7 +82,7 @@ public class NativeViewAdapter extends RecyclerView.Adapter {
                 ViewUtils.removeFromParent(mediaView);
                 nativeHolder.videoLayout.addView(mediaView, new RelativeLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
                 clickViews.add(nativeHolder.videoLayout);
-                nativeAd.setVideoListener(new AdbidNativeVideoListener() {
+                nativeAd.setVideoListener(new RichLMNativeVideoListener() {
 
                     @Override
                     public void onVideoStart() {
@@ -109,7 +109,7 @@ public class NativeViewAdapter extends RecyclerView.Adapter {
                     }
 
                     @Override
-                    public void onVideoError(AdbidError var1) {
+                    public void onVideoError(RichLMError var1) {
                         if (null != consoleCallback)
                             consoleCallback.printMsg("视频播放出错: " + var1.getMessage());
                     }
@@ -148,19 +148,19 @@ public class NativeViewAdapter extends RecyclerView.Adapter {
             clickViews.add(nativeHolder.titleTv);
 
             (nativeHolder.closeBtn).setVisibility(VISIBLE);
-            nativeAd.setEventListener(new AdbidNativeEventListener() {
+            nativeAd.setEventListener(new RichLMNativeEventListener() {
                 @Override
-                public void onImpression(@NonNull AdbidNativeAdView view, @NonNull AdbidAdInfo adInfo) {
+                public void onImpression(@NonNull RichLMNativeAdView view, @NonNull RichLMAdInfo adInfo) {
                     if (null != consoleCallback) consoleCallback.printMsg("信息流曝光成功");
                 }
 
                 @Override
-                public void onNativeAdClick(@NonNull AdbidNativeAdView view, @NonNull AdbidAdInfo adInfo) {
+                public void onNativeAdClick(@NonNull RichLMNativeAdView view, @NonNull RichLMAdInfo adInfo) {
                     if (null != consoleCallback) consoleCallback.printMsg("信息流被点击");
                 }
 
                 @Override
-                public void onAdClose(@Nullable AdbidNativeAdView view) {
+                public void onAdClose(@Nullable RichLMNativeAdView view) {
                     if (null != consoleCallback) consoleCallback.printMsg("信息流已关闭");
                     list.remove(holder.getAdapterPosition());
                     notifyDataSetChanged();
@@ -185,22 +185,22 @@ public class NativeViewAdapter extends RecyclerView.Adapter {
         if (position < 0 || position >= list.size()) {
             return;
         }
-        AdbidNativeExpressAd ad = list.get(position).nativeExpressAd;
+        RichLMNativeExpressAd ad = list.get(position).nativeExpressAd;
         if (ad == null || holder.adView == null) {
             return;
         }
-        ad.setEventListener(new AdbidNativeEventListener() {
-            @Override public void onImpression(@NonNull AdbidNativeAdView view,
-                                               @NonNull AdbidAdInfo adInfo) {
+        ad.setEventListener(new RichLMNativeEventListener() {
+            @Override public void onImpression(@NonNull RichLMNativeAdView view,
+                                               @NonNull RichLMAdInfo adInfo) {
                 if (null != consoleCallback) consoleCallback.printMsg("模版信息流曝光成功");
             }
 
-            @Override public void onNativeAdClick(@NonNull AdbidNativeAdView view,
-                                                  @NonNull AdbidAdInfo adInfo) {
+            @Override public void onNativeAdClick(@NonNull RichLMNativeAdView view,
+                                                  @NonNull RichLMAdInfo adInfo) {
                 if (null != consoleCallback) consoleCallback.printMsg("模版信息流被点击");
             }
 
-            @Override public void onAdClose(@Nullable AdbidNativeAdView view) {
+            @Override public void onAdClose(@Nullable RichLMNativeAdView view) {
                 if (null != consoleCallback) consoleCallback.printMsg("模版信息流已关闭");
                 int index = holder.getBindingAdapterPosition();
                 if (index >= 0 && index < list.size()) {
@@ -259,7 +259,7 @@ public class NativeViewAdapter extends RecyclerView.Adapter {
 
 
     private static class NativeExpressAdHolder extends RecyclerView.ViewHolder {
-        AdbidNativeAdView adView;
+        RichLMNativeAdView adView;
 
         public NativeExpressAdHolder(View itemView) {
             super(itemView);
@@ -269,7 +269,7 @@ public class NativeViewAdapter extends RecyclerView.Adapter {
 
     private static class NativeAdHolder extends RecyclerView.ViewHolder {
 
-        AdbidNativeAdView nativeLayout;
+        RichLMNativeAdView nativeLayout;
         TextView titleTv;
         TextView authorTv;
         TextView timeTv;

@@ -1,7 +1,7 @@
 package com.yiman.ad.adbid.bean;
 
-import com.adbid.media.nativeAd.AdbidNativeAd;
-import com.adbid.media.nativeExpress.AdbidNativeExpressAd;
+import com.hy.richmob.lm.media.nativeAd.RichLMNativeAd;
+import com.hy.richmob.lm.media.nativeExpress.RichLMNativeExpressAd;
 
 import java.util.List;
 
@@ -45,8 +45,8 @@ public class TestShopBean {
     public Integer zan;
 
     public int itemType = 0;
-    public AdbidNativeAd nativeAd;
-    public AdbidNativeExpressAd nativeExpressAd;
+    public RichLMNativeAd nativeAd;
+    public RichLMNativeExpressAd nativeExpressAd;
     public int pos = 0;
 
     public int customType = 0;
